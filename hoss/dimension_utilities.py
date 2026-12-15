@@ -515,19 +515,51 @@ def get_fill_slice(dimension: str, fill_ranges: IndexRanges) -> slice:
     return fill_slice
 
 
-def get_dimension_extents(dimension_array: np.ndarray) -> tuple[float]:
-    """Fit the dimension with a straight line, and find the outer edge of the
-    first and last pixel, assuming the supplied values lie at the centre of
-    each pixel.
+def get_pixel_edges(
+    dimension_array: MaskedArray, bounds_array: MaskedArray = None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the lower and upper edges of each pixel of a dimension. Use the
+    bounds variable if is available.
 
     """
-    dimension_indices = np.arange(dimension_array.size)
-    gradient, _ = np.polyfit(dimension_indices, dimension_array, 1)
+    if bounds_array is not None:
+        bounds = np.ma.getdata(bounds_array).astype(np.float64)
+        return bounds.min(axis=1), bounds.max(axis=1)
 
-    min_extent = dimension_array.min() - np.abs(gradient) / 2.0
-    max_extent = dimension_array.max() + np.abs(gradient) / 2.0
+    centers = np.ma.getdata(dimension_array).astype(np.float64)
+    midpoints = (centers[:-1] + centers[1:]) / 2.0
+    edges = np.concatenate(
+        (
+            [2.0 * centers[0] - midpoints[0]],
+            midpoints,
+            [2.0 * centers[-1] - midpoints[-1]],
+        )
+    )
 
-    return (min_extent, max_extent)
+    return np.minimum(edges[:-1], edges[1:]), np.maximum(edges[:-1], edges[1:])
+
+
+def get_index_range_from_selection(selected: np.ndarray) -> IndexRange:
+    """Convert a boolean array of selected pixels into an `IndexRange`. The
+    selected pixels will form a single run, which may continue from the last pixel
+    of the dimension to the first (the start index will be larger than the end).
+
+    """
+    selected_indices = np.flatnonzero(selected)
+
+    if selected_indices.size == 0:
+        raise InvalidRequestedRange()
+
+    if selected_indices.size == selected.size:
+        return (0, selected.size - 1)
+
+    gaps = np.flatnonzero(np.diff(selected_indices) > 1)
+
+    if gaps.size == 0:
+        return (int(selected_indices[0]), int(selected_indices[-1]))
+
+    # The selection starts after the unselected pixels, and ends before them.
+    return (int(selected_indices[gaps[0] + 1]), int(selected_indices[gaps[0]]))
 
 
 def get_requested_index_ranges(

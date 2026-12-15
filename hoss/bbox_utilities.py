@@ -276,6 +276,17 @@ def bbox_in_longitude_range(
     )
 
 
+def get_bounding_box_longitude_span(bounding_box: BBox) -> float:
+    """Return the longitudinal width of a bounding box in degrees."""
+    longitude_span = bounding_box.east - bounding_box.west
+
+    # Bounding box crossing the Antimeridian
+    if bounding_box.west > bounding_box.east:
+        longitude_span += 360.0
+
+    return longitude_span
+
+
 def aggregate_all_geometries(geojson_input: GeoJSON) -> List[AggCoordinates]:
     """Parse the input GeoJSON object, and identify all items within it
     containing geometries. When items containing geometries are identified,

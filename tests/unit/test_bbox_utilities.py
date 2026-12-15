@@ -26,6 +26,7 @@ from hoss.bbox_utilities import (
     get_antimeridian_bbox,
     get_antimeridian_geometry_bbox,
     get_bounding_box_lon_lat,
+    get_bounding_box_longitude_span,
     get_contiguous_bbox,
     get_geographic_bbox,
     get_harmony_message_bbox,
@@ -430,6 +431,27 @@ class TestBBoxUtilities(TestCase):
 
         with self.subTest('Bounding box partially inside range'):
             self.assertFalse(bbox_in_longitude_range(bounding_box, 25, 35))
+
+    def test_get_bounding_box_longitude_span(self):
+        """Ensure the longitudinal width of a bounding box is calculated
+        correctly, including for bounding boxes that cross the Antimeridian.
+
+        """
+        test_args = [
+            ['All longitudes', -180, 180, 360],
+            ['Contiguous', -10, 20, 30],
+            ['Crosses Antimeridian', 170, -170, 20],
+            ['Single meridian', 40, 40, 0],
+        ]
+
+        for description, bbox_west, bbox_east, expected_span in test_args:
+            with self.subTest(description):
+                self.assertEqual(
+                    get_bounding_box_longitude_span(
+                        BBox(bbox_west, -10, bbox_east, 10)
+                    ),
+                    expected_span,
+                )
 
     def test_aggregate_all_geometries(self):
         """Ensure that GeoJSON objects can all be aggregated if:

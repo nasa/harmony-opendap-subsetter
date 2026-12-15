@@ -22,8 +22,9 @@ For example: [W, S, E, N] = [-20, -90, 20, 90]
 
 """
 
-from typing import List, Set
+from typing import Set
 
+import numpy as np
 from harmony_service_lib.exceptions import NoDataException
 from harmony_service_lib.message import Message
 from netCDF4 import Dataset
@@ -32,6 +33,7 @@ from varinfo import VariableFromDmr, VarInfoFromDmr
 
 from hoss.bbox_utilities import (
     BBox,
+    get_bounding_box_longitude_span,
     get_geographic_bbox,
     get_harmony_message_bbox,
     get_shape_file_geojson,
@@ -47,8 +49,9 @@ from hoss.dimension_utilities import (
     IndexRange,
     IndexRanges,
     get_dimension_bounds,
-    get_dimension_extents,
     get_dimension_index_range,
+    get_index_range_from_selection,
+    get_pixel_edges,
 )
 from hoss.exceptions import InvalidRequestedRange
 from hoss.projection_utilities import (
@@ -328,10 +331,10 @@ def get_geographic_index_range(
 ) -> IndexRange:
     """Extract the indices that correspond to the minimum and maximum extents
     for a specific geographic dimension (longitude or latitude). For
-    longitudes, it is assumed that the western extent should be considered
-    the minimum extent. If the bounding box crosses a longitude
-    discontinuity this will be later identified by the minimum extent index
-    being larger than the maximum extent index.
+    longitudes, the index range covers the pixels that overlap the bounding
+    box, as determined by `get_longitude_index_range`. If these pixels cross
+    the longitudinal edge of the grid, this will be later identified by the
+    minimum extent index being larger than the maximum extent index.
 
     The return value from this function is an `IndexRange` tuple of format:
     (minimum_index, maximum_index).
@@ -344,78 +347,68 @@ def get_geographic_index_range(
         # dimension_utilities.get_dimension_index_range will determine if the
         # dimension is ascending or descending, and flip the North and South
         # values if the dimension is descending.
-        minimum_extent = bounding_box.south
-        maximum_extent = bounding_box.north
-    else:
-        # Convert the bounding box western and eastern extents to match the
-        # valid range of the dimension data, either of:
-        #
-        # * -180 ≤ longitude (degrees east) ≤ 180.
-        # * 0 ≤ longitude (degrees east) ≤ 360.
-        #
-        # dimension_utilities.get_dimension_index_range will determine if the
-        # dimension is ascending or descending and flip the East and West
-        # values if the dimension is descending.
-        minimum_extent, maximum_extent = get_bounding_box_longitudes(
-            bounding_box, dimensions_file[dimension][:]
+        return get_dimension_index_range(
+            dimensions_file[dimension][:],
+            bounding_box.south,
+            bounding_box.north,
+            bounds_values=bounds,
         )
 
-    return get_dimension_index_range(
-        dimensions_file[dimension][:],
-        minimum_extent,
-        maximum_extent,
-        bounds_values=bounds,
+    return get_longitude_index_range(
+        bounding_box, dimensions_file[dimension][:], bounds
     )
 
 
-def get_bounding_box_longitudes(
-    bounding_box: BBox, longitude_array: MaskedArray
-) -> List[float]:
-    """Ensure the bounding box extents are compatible with the range of the
-    longitude variable. The Harmony bounding box values are expressed in
-    the range from -180 ≤ longitude (degrees east) ≤ 180, whereas some
-    collections have grids with discontinuities at the Prime Meridian and
-    others have sub-pixel wrap-around at the Antimeridian.
+def get_longitude_index_range(
+    bounding_box: BBox,
+    longitude_array: MaskedArray,
+    bounds_array: MaskedArray = None,
+) -> IndexRange:
+    """Return the index range of the longitude pixels that overlap the
+    bounding box. The bounding box spans from its western edge by
+    `get_bounding_box_longitude_span` degrees towards east. A pixel is selected
+    if it overlaps the bounding box span by more than a small `precision`. Only
+    differences between longitudes, modulo 360 degrees, are used. This way the
+    selection does not depend on the longitude range of the grid.
+
+    A bounding box with no longitudinal width selects the pixel that contains
+    its longitude, or both pixels if that longitude lies on the edge between them.
+
+    The selected pixels are returned as an `IndexRange`. If they continue
+    from the last pixel of the grid to the first, the minimum index is larger
+    than the maximum index. If no pixel is selected, an `InvalidRequestedRange`
+    exception is raised.
 
     """
-    min_longitude, max_longitude = get_dimension_extents(longitude_array)
+    longitude_span = get_bounding_box_longitude_span(bounding_box)
 
-    western_box_extent = get_longitude_in_grid(
-        min_longitude, max_longitude, bounding_box.west
-    )
-    eastern_box_extent = get_longitude_in_grid(
-        min_longitude, max_longitude, bounding_box.east
-    )
+    # Edge case: single-value dimension with no bounds
+    if bounds_array is None and longitude_array.size == 1:
+        # Measure the pixel center from bounding_box.west
+        offset = np.mod(float(longitude_array[0]) - bounding_box.west, 360.0)
+        if offset > longitude_span:
+            raise InvalidRequestedRange()
 
-    return [western_box_extent, eastern_box_extent]
+        return (0, 0)
 
+    lower_edges, upper_edges = get_pixel_edges(longitude_array, bounds_array)
+    pixel_widths = upper_edges - lower_edges
 
-def get_longitude_in_grid(grid_min: float, grid_max: float, longitude: float) -> float:
-    """Ensure that a longitude value from the bounding box extents is within
-    the full longitude range of the grid. If it is not, check the same
-    value +/- 360 degrees, to see if either of those are present in the
-    grid. This function returns the value of the three options that lies
-    within the grid. If none of these values are within the grid, then the
-    original longitude value is returned.
+    # Minimum required overlap for selection
+    precision = min(np.min(pixel_widths) / 1000.0, 0.00001)
 
-    This functionality is used for grids where the longitude values are not
-    -180 ≤ longitude (degrees east) ≤ 180. This includes:
+    # Pixel edges measured from the western extent of the bbox
+    pixel_starts = np.mod(lower_edges - bounding_box.west, 360.0)
+    pixel_ends = pixel_starts + pixel_widths
 
-    * RSSMIF16D: 0 ≤ longitude (degrees east) ≤ 360.
-    * MERRA-2 products:  -180.3125 ≤ longitude (degrees east) ≤ 179.6875.
-
-    """
-    decremented_longitude = longitude - 360
-    incremented_longitude = longitude + 360
-
-    if grid_min <= longitude <= grid_max:
-        adjusted_longitude = longitude
-    elif grid_min <= decremented_longitude <= grid_max:
-        adjusted_longitude = decremented_longitude
-    elif grid_min <= incremented_longitude <= grid_max:
-        adjusted_longitude = incremented_longitude
+    if longitude_span > 0:
+        # Pixels that start before the eastern extent of the bbox, or
+        # those that continue past 360 degrees.
+        selected = (pixel_starts < longitude_span - precision) | (
+            pixel_ends > 360.0 + precision
+        )
     else:
-        # None of the values are in the grid, so return the original value.
-        adjusted_longitude = longitude
+        # Pixels that contain the single longitude of the bbox.
+        selected = (pixel_starts <= precision) | (pixel_ends >= 360.0 - precision)
 
-    return adjusted_longitude
+    return get_index_range_from_selection(selected)

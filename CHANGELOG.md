@@ -1,4 +1,4 @@
-## [Unreleased]
+## [v1.5.0] - 2026-12-14
 
 ### Changed
 
@@ -6,6 +6,18 @@
   are now able to build and run under arm64 architecture as well as amd64.
   This change only affects developers ci/cd will continue to build amd64 images
   as always.
+- The unused MERRA-2 `valid_range`, `valid_min`, and `valid_max` overrides for `/lon`,
+  `/lat`, and `/time` removed from `hoss_config.json`.
+
+### Fixed
+
+- Longitude acts as a periodic variable and its index ranges are determined based on
+  the overlap between the longitude coordinate pixels and the bbox.
+- Bounding box covering full lon-range returns all longitudes for MERRA-2 and MERRA-21C.
+  The same type of requests also return correct results for RSSMIF16D (0 to 360) and ATL16 (edge-aligned).
+- Requests with bbox crossing the antimeridian for a grid with bounds variable return the lon-range that
+  straddles the antimeridian, not the complement.
+- Longitude subsetting works regardless of the granule's longitude range convention.
 
 ## [v1.4.1] - 2026-09-21
 
@@ -313,6 +325,7 @@ Repository structure changes include:
 
 For more information on internal releases prior to NASA open-source approval,
 see legacy-CHANGELOG.md.
+[v1.5.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.5.0
 [v1.4.1]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.4.1
 [v1.4.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.4.0
 [v1.3.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.3.0

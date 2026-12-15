@@ -367,13 +367,13 @@ def get_longitude_index_range(
     pixel_starts = np.mod(lower_edges - bounding_box.west, 360.0)
     pixel_ends = pixel_starts + pixel_widths
 
-    # Pixels that contain the western longitude of the bbox, or have an edge
-    # within one precision of it.
+    # Point selection rule: Pixels that contain the western longitude of the bbox,
+    # or have an edge within one precision of it.
     point_selection = (pixel_starts <= precision) | (pixel_ends >= 360.0 - precision)
 
     if longitude_span > 0:
-        # Pixels that start before the eastern extent of the bbox, or
-        # those that continue past 360 degrees.
+        # Range selection rule: Pixels that start before the eastern extent of the
+        # bbox, or those that continue past 360 degrees.
         selected = (pixel_starts < longitude_span - precision) | (
             pixel_ends > 360.0 + precision
         )

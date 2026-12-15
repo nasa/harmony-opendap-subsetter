@@ -377,7 +377,7 @@ def get_longitude_index_range(
         selected = (pixel_starts < longitude_span - precision) | (
             pixel_ends > 360.0 + precision
         )
-        if not selected.any():
+        if not selected.any() and longitude_span < 2.0 * precision:
             # A very narrow bbox can straddle a pixel edge and overlap neither
             # pixel by more than the precision.
             selected = point_selection

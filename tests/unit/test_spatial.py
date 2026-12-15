@@ -805,6 +805,112 @@ class TestSpatial(TestCase):
             mock_get_x_y_extents.assert_not_called()
             mock_get_dimension_index_range.assert_not_called()
 
+    def test_get_longitude_index_range(self):
+        """Ensure the longitude pixels that overlap a bounding box are selected
+        for grids with different longitude ranges and pixel alignments. The
+        grids are the longitude dimension variables of these collections:
+
+        MERRA-2 (M2T1NXSLV): 576 pixels centered from -180 to 179.375
+        degrees east, so the first pixel spans the Antimeridian.
+
+        MERRA-21C: 1152 pixels centered from -180 to 179.6875 degrees east,
+        as in GEOS.m21c.asm.adg_tavg_1hr_glo_L1152x721_slv granules.
+
+        GPM_3IMERGHH: 3600 pixels from -180 to 180 degrees east, with a
+        bounds variable.
+
+        RSSMIF16D: 1440 pixels centered from 0.125 to 359.875 degrees east,
+        in ascending and descending order.
+
+        ATL16: 120 edge-aligned pixels from -180 to 180 degrees east, with
+        the bounds that HOSS creates for edge-aligned dimensions.
+
+        TEMPO O3PROF L3: 3875 pixels centered from -167.98 to -13.02
+        degrees east, which do not cover all longitudes.
+
+        """
+        with Dataset('tests/data/M2T1NXSLV_prefetch.nc4', 'r') as prefetch:
+            merra_2 = (prefetch['/lon'][:], None)
+
+        merra_21c = (np.ma.masked_array(np.linspace(-180, 179.6875, 1152)), None)
+
+        with Dataset('tests/data/GPM_3IMERGHH_prefetch.nc4', 'r') as prefetch:
+            gpm = (prefetch['/Grid/lon'][:], prefetch['/Grid/lon_bnds'][:])
+            gpm_no_bounds = (prefetch['/Grid/lon'][:], None)
+
+        with Dataset('tests/data/f16_ssmis_lat_lon.nc', 'r') as prefetch:
+            rss = (prefetch['/longitude'][:], None)
+            rss_descending = (prefetch['/longitude'][::-1], None)
+
+        with Dataset('tests/data/ATL16_prefetch.nc4', 'r') as prefetch:
+            atl16 = (
+                prefetch['/global_grid_lon'][:],
+                get_bounds_array(prefetch, '/global_grid_lon'),
+            )
+
+        with Dataset('tests/data/TEMPO_O3PROF_L3_prefetch.nc4', 'r') as prefetch:
+            tempo = (prefetch['/longitude'][:], None)
+
+        test_args = [
+            ['MERRA-2, all longitudes', merra_2, -180, 180, (0, 575)],
+            ['MERRA-2, E in first pixel', merra_2, -180, 179.9, (0, 575)],
+            ['MERRA-2, first pixel excluded', merra_2, -179.6875, 179.6875, (1, 575)],
+            ['MERRA-2, E in first pixel, W = 170', merra_2, 170, 179.9, (560, 0)],
+            ['MERRA-2, E = 180', merra_2, 170, 180, (560, 0)],
+            ['MERRA-2, crosses Antimeridian', merra_2, 170, -170, (560, 16)],
+            ['MERRA-2, point in first pixel', merra_2, 179.8, 179.8, (0, 0)],
+            ['MERRA-2, point on pixel edge', merra_2, -179.6875, -179.6875, (0, 1)],
+            ['MERRA-21C, all longitudes', merra_21c, -180, 180, (0, 1151)],
+            ['MERRA-21C, E in first pixel', merra_21c, -180, 179.9, (0, 1151)],
+            ['MERRA-21C, E = 180', merra_21c, 170, 180, (1120, 0)],
+            ['GPM, all longitudes', gpm, -180, 180, (0, 3599)],
+            ['GPM, western edge', gpm, -180, -170, (0, 99)],
+            ['GPM, within grid', gpm, 60, 75, (2400, 2549)],
+            ['GPM, crosses Antimeridian', gpm, 170, -170, (3500, 99)],
+            ['GPM, point on Antimeridian', gpm, -180, -180, (3599, 0)],
+            ['GPM, no bounds, crosses', gpm_no_bounds, 170, -170, (3500, 99)],
+            ['RSSMIF16D, all longitudes', rss, -180, 180, (0, 1439)],
+            ['RSSMIF16D, W = -180, E = 0', rss, -180, 0, (720, 1439)],
+            ['RSSMIF16D, crosses grid edge', rss, -15, 15, (1380, 59)],
+            ['RSSMIF16D, crosses Antimeridian', rss, 170, -170, (680, 759)],
+            ['RSSMIF16D, edge pixels', rss, -0.1, 0.1, (1439, 0)],
+            ['RSSMIF16D descending, all', rss_descending, -180, 180, (0, 1439)],
+            ['RSSMIF16D descending, E = 0', rss_descending, -180, 0, (0, 719)],
+            ['RSSMIF16D descending, crosses', rss_descending, -15, 15, (1380, 59)],
+            ['ATL16, all longitudes', atl16, -180, 180, (0, 119)],
+            ['ATL16, crosses Antimeridian', atl16, 170, -170, (116, 3)],
+            ['ATL16, first pixel', atl16, -180, -177, (0, 0)],
+            ['TEMPO, all longitudes', tempo, -180, 180, (0, 3874)],
+            ['TEMPO, within grid', tempo, -120, -100, (1200, 1699)],
+            ['TEMPO, overlaps both edges', tempo, -20, -160, (3700, 199)],
+            ['TEMPO, outer half of last pixel', tempo, -13.01, 0, (3874, 3874)],
+        ]
+
+        for description, grid, west, east, expected_range in test_args:
+            with self.subTest(description):
+                self.assertTupleEqual(
+                    get_longitude_index_range(BBox(west, -10, east, 10), *grid),
+                    expected_range,
+                )
+
+        with self.subTest('Bounding box does not overlap the grid'):
+            with self.assertRaises(InvalidRequestedRange):
+                get_longitude_index_range(BBox(-10, -10, 10, 10), *tempo)
+
+        with self.subTest('Single pixel without bounds, contained'):
+            self.assertTupleEqual(
+                get_longitude_index_range(
+                    BBox(170, -10, -170, 10), np.ma.masked_array([180.0])
+                ),
+                (0, 0),
+            )
+
+        with self.subTest('Single pixel without bounds, not contained'):
+            with self.assertRaises(InvalidRequestedRange):
+                get_longitude_index_range(
+                    BBox(-10, -10, 10, 10), np.ma.masked_array([180.0])
+                )
+
     @patch('hoss.spatial.get_longitude_index_range')
     @patch('hoss.spatial.get_dimension_index_range')
     def test_get_geographic_index_range(
@@ -927,109 +1033,3 @@ class TestSpatial(TestCase):
                 mock_get_dimension_index_range.assert_not_called()
 
             mock_get_longitude_index_range.reset_mock()
-
-    def test_get_longitude_index_range(self):
-        """Ensure the longitude pixels that overlap a bounding box are selected
-        for grids with different longitude ranges and pixel alignments. The
-        grids are the longitude dimension variables of these collections:
-
-        MERRA-2 (M2T1NXSLV): 576 pixels centered from -180 to 179.375
-        degrees east, so the first pixel spans the Antimeridian.
-
-        MERRA-21C: 1152 pixels centered from -180 to 179.6875 degrees east,
-        as in GEOS.m21c.asm.adg_tavg_1hr_glo_L1152x721_slv granules.
-
-        GPM_3IMERGHH: 3600 pixels from -180 to 180 degrees east, with a
-        bounds variable.
-
-        RSSMIF16D: 1440 pixels centered from 0.125 to 359.875 degrees east,
-        in ascending and descending order.
-
-        ATL16: 120 edge-aligned pixels from -180 to 180 degrees east, with
-        the bounds that HOSS creates for edge-aligned dimensions.
-
-        TEMPO O3PROF L3: 3875 pixels centered from -167.98 to -13.02
-        degrees east, which do not cover all longitudes.
-
-        """
-        with Dataset('tests/data/M2T1NXSLV_prefetch.nc4', 'r') as prefetch:
-            merra_2 = (prefetch['/lon'][:], None)
-
-        merra_21c = (np.ma.masked_array(np.linspace(-180, 179.6875, 1152)), None)
-
-        with Dataset('tests/data/GPM_3IMERGHH_prefetch.nc4', 'r') as prefetch:
-            gpm = (prefetch['/Grid/lon'][:], prefetch['/Grid/lon_bnds'][:])
-            gpm_no_bounds = (prefetch['/Grid/lon'][:], None)
-
-        with Dataset('tests/data/f16_ssmis_lat_lon.nc', 'r') as prefetch:
-            rss = (prefetch['/longitude'][:], None)
-            rss_descending = (prefetch['/longitude'][::-1], None)
-
-        with Dataset('tests/data/ATL16_prefetch.nc4', 'r') as prefetch:
-            atl16 = (
-                prefetch['/global_grid_lon'][:],
-                get_bounds_array(prefetch, '/global_grid_lon'),
-            )
-
-        with Dataset('tests/data/TEMPO_O3PROF_L3_prefetch.nc4', 'r') as prefetch:
-            tempo = (prefetch['/longitude'][:], None)
-
-        test_args = [
-            ['MERRA-2, all longitudes', merra_2, -180, 180, (0, 575)],
-            ['MERRA-2, E in first pixel', merra_2, -180, 179.9, (0, 575)],
-            ['MERRA-2, first pixel excluded', merra_2, -179.6875, 179.6875, (1, 575)],
-            ['MERRA-2, E in first pixel, W = 170', merra_2, 170, 179.9, (560, 0)],
-            ['MERRA-2, E = 180', merra_2, 170, 180, (560, 0)],
-            ['MERRA-2, crosses Antimeridian', merra_2, 170, -170, (560, 16)],
-            ['MERRA-2, point in first pixel', merra_2, 179.8, 179.8, (0, 0)],
-            ['MERRA-2, point on pixel edge', merra_2, -179.6875, -179.6875, (0, 1)],
-            ['MERRA-21C, all longitudes', merra_21c, -180, 180, (0, 1151)],
-            ['MERRA-21C, E in first pixel', merra_21c, -180, 179.9, (0, 1151)],
-            ['MERRA-21C, E = 180', merra_21c, 170, 180, (1120, 0)],
-            ['GPM, all longitudes', gpm, -180, 180, (0, 3599)],
-            ['GPM, western edge', gpm, -180, -170, (0, 99)],
-            ['GPM, within grid', gpm, 60, 75, (2400, 2549)],
-            ['GPM, crosses Antimeridian', gpm, 170, -170, (3500, 99)],
-            ['GPM, point on Antimeridian', gpm, -180, -180, (3599, 0)],
-            ['GPM, no bounds, crosses', gpm_no_bounds, 170, -170, (3500, 99)],
-            ['RSSMIF16D, all longitudes', rss, -180, 180, (0, 1439)],
-            ['RSSMIF16D, W = -180, E = 0', rss, -180, 0, (720, 1439)],
-            ['RSSMIF16D, crosses grid edge', rss, -15, 15, (1380, 59)],
-            ['RSSMIF16D, crosses Antimeridian', rss, 170, -170, (680, 759)],
-            ['RSSMIF16D, edge pixels', rss, -0.1, 0.1, (1439, 0)],
-            ['RSSMIF16D descending, all', rss_descending, -180, 180, (0, 1439)],
-            ['RSSMIF16D descending, E = 0', rss_descending, -180, 0, (0, 719)],
-            ['RSSMIF16D descending, crosses', rss_descending, -15, 15, (1380, 59)],
-            ['ATL16, all longitudes', atl16, -180, 180, (0, 119)],
-            ['ATL16, crosses Antimeridian', atl16, 170, -170, (116, 3)],
-            ['ATL16, first pixel', atl16, -180, -177, (0, 0)],
-            ['TEMPO, all longitudes', tempo, -180, 180, (0, 3874)],
-            ['TEMPO, within grid', tempo, -120, -100, (1200, 1699)],
-            ['TEMPO, overlaps both edges', tempo, -20, -160, (3700, 199)],
-            ['TEMPO, outer half of last pixel', tempo, -13.01, 0, (3874, 3874)],
-        ]
-
-        for description, grid, west, east, expected_range in test_args:
-            with self.subTest(description):
-                self.assertTupleEqual(
-                    get_longitude_index_range(BBox(west, -10, east, 10), *grid),
-                    expected_range,
-                )
-
-        with self.subTest('Bounding box does not overlap the grid'):
-            with self.assertRaises(InvalidRequestedRange):
-                get_longitude_index_range(BBox(-10, -10, 10, 10), *tempo)
-
-        with self.subTest('Single pixel without bounds, contained'):
-            self.assertTupleEqual(
-                get_longitude_index_range(
-                    BBox(170, -10, -170, 10), np.ma.masked_array([180.0])
-                ),
-                (0, 0),
-            )
-
-        with self.subTest('Single pixel without bounds, not contained'):
-            with self.assertRaises(InvalidRequestedRange):
-                get_longitude_index_range(
-                    BBox(-10, -10, 10, 10), np.ma.masked_array([180.0])
-                )

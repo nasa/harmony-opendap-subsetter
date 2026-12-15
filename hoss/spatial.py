@@ -323,6 +323,70 @@ def get_x_y_index_ranges_from_coordinates(
     return x_y_index_ranges
 
 
+def get_longitude_index_range(
+    bounding_box: BBox,
+    longitude_array: MaskedArray,
+    bounds_array: MaskedArray = None,
+) -> IndexRange:
+    """Return the index range of the longitude pixels that overlap the
+    bounding box. The bounding box spans from its western edge by
+    `get_bounding_box_longitude_span` degrees towards east. A pixel is selected
+    if it overlaps the bounding box span by more than a small `precision`. Only
+    differences between longitudes, modulo 360 degrees, are used. This way the
+    selection does not depend on the longitude range of the grid.
+
+    A bounding box with no longitudinal width selects the pixel that contains
+    its longitude, or both pixels if that longitude lies on the edge between them.
+    Also a bbox too narrow to overlap any pixel by more than the precision is
+    treated the same way.
+
+    The selected pixels are returned as an `IndexRange`. If they continue
+    from the last pixel of the grid to the first, the minimum index is larger
+    than the maximum index. If no pixel is selected, an `InvalidRequestedRange`
+    exception is raised.
+
+    """
+    longitude_span = get_bounding_box_longitude_span(bounding_box)
+
+    # Edge case: single-value dimension with no bounds
+    if bounds_array is None and longitude_array.size == 1:
+        # Measure the pixel center from bounding_box.west
+        offset = np.mod(float(longitude_array[0]) - bounding_box.west, 360.0)
+        if offset > longitude_span:
+            raise InvalidRequestedRange()
+
+        return (0, 0)
+
+    lower_edges, upper_edges = get_pixel_edges(longitude_array, bounds_array)
+    pixel_widths = upper_edges - lower_edges
+
+    # Minimum required overlap for selection
+    precision = min(np.min(pixel_widths) / 1000.0, 0.00001)
+
+    # Pixel edges measured from the western extent of the bbox
+    pixel_starts = np.mod(lower_edges - bounding_box.west, 360.0)
+    pixel_ends = pixel_starts + pixel_widths
+
+    # Pixels that contain the western longitude of the bbox, or have an edge
+    # within one precision of it.
+    point_selection = (pixel_starts <= precision) | (pixel_ends >= 360.0 - precision)
+
+    if longitude_span > 0:
+        # Pixels that start before the eastern extent of the bbox, or
+        # those that continue past 360 degrees.
+        selected = (pixel_starts < longitude_span - precision) | (
+            pixel_ends > 360.0 + precision
+        )
+        if not selected.any():
+            # A very narrow bbox can straddle a pixel edge and overlap neither
+            # pixel by more than the precision.
+            selected = point_selection
+    else:
+        selected = point_selection
+
+    return get_index_range_from_selection(selected)
+
+
 def get_geographic_index_range(
     dimension: str,
     varinfo: VarInfoFromDmr,
@@ -357,58 +421,3 @@ def get_geographic_index_range(
     return get_longitude_index_range(
         bounding_box, dimensions_file[dimension][:], bounds
     )
-
-
-def get_longitude_index_range(
-    bounding_box: BBox,
-    longitude_array: MaskedArray,
-    bounds_array: MaskedArray = None,
-) -> IndexRange:
-    """Return the index range of the longitude pixels that overlap the
-    bounding box. The bounding box spans from its western edge by
-    `get_bounding_box_longitude_span` degrees towards east. A pixel is selected
-    if it overlaps the bounding box span by more than a small `precision`. Only
-    differences between longitudes, modulo 360 degrees, are used. This way the
-    selection does not depend on the longitude range of the grid.
-
-    A bounding box with no longitudinal width selects the pixel that contains
-    its longitude, or both pixels if that longitude lies on the edge between them.
-
-    The selected pixels are returned as an `IndexRange`. If they continue
-    from the last pixel of the grid to the first, the minimum index is larger
-    than the maximum index. If no pixel is selected, an `InvalidRequestedRange`
-    exception is raised.
-
-    """
-    longitude_span = get_bounding_box_longitude_span(bounding_box)
-
-    # Edge case: single-value dimension with no bounds
-    if bounds_array is None and longitude_array.size == 1:
-        # Measure the pixel center from bounding_box.west
-        offset = np.mod(float(longitude_array[0]) - bounding_box.west, 360.0)
-        if offset > longitude_span:
-            raise InvalidRequestedRange()
-
-        return (0, 0)
-
-    lower_edges, upper_edges = get_pixel_edges(longitude_array, bounds_array)
-    pixel_widths = upper_edges - lower_edges
-
-    # Minimum required overlap for selection
-    precision = min(np.min(pixel_widths) / 1000.0, 0.00001)
-
-    # Pixel edges measured from the western extent of the bbox
-    pixel_starts = np.mod(lower_edges - bounding_box.west, 360.0)
-    pixel_ends = pixel_starts + pixel_widths
-
-    if longitude_span > 0:
-        # Pixels that start before the eastern extent of the bbox, or
-        # those that continue past 360 degrees.
-        selected = (pixel_starts < longitude_span - precision) | (
-            pixel_ends > 360.0 + precision
-        )
-    else:
-        # Pixels that contain the single longitude of the bbox.
-        selected = (pixel_starts <= precision) | (pixel_ends >= 360.0 - precision)
-
-    return get_index_range_from_selection(selected)

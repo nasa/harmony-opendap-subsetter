@@ -22,6 +22,13 @@ FROM python:3.12-slim-trixie
 
 WORKDIR "/home"
 
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade bundled Pip
+RUN pip install --no-input --no-cache-dir --root-user-action=ignore --upgrade pip
+
 # Copy pip dependencies into the container
 COPY ./pip_requirements.txt pip_requirements.txt
 

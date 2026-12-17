@@ -2,6 +2,17 @@
 
 ### Changed
 
+- Updated Docker build process to update packages.
+
+- Removes the explicit platform flag for docker builds. The docker images are
+  are now able to build and run under arm64 architecture as well as amd64.
+  This change only affects developers ci/cd will continue to build amd64 images
+  as always.
+
+## [v1.5.0] - 2026-12-14
+
+### Changed
+
 - Removes the explicit platform flag for docker builds. The docker images are
   are now able to build and run under arm64 architecture as well as amd64.
   This change only affects developers ci/cd will continue to build amd64 images

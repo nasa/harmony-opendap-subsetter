@@ -1,3 +1,9 @@
+## [unreleased] - 2026-12-18
+
+### Changed
+
+- Replaces `black` with `ruff` for formatting, and expands the `ruff` lint rules (now in `ruff.toml`). No functional changes intended.
+
 ## [v1.5.0] - 2026-12-14
 
 ### Fixed

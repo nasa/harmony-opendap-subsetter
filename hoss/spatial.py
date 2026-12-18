@@ -22,8 +22,6 @@ For example: [W, S, E, N] = [-20, -90, 20, 90]
 
 """
 
-from typing import Set
-
 import numpy as np
 from harmony_service_lib.exceptions import NoDataException
 from harmony_service_lib.message import Message
@@ -64,7 +62,7 @@ from hoss.projection_utilities import (
 
 
 def get_spatial_index_ranges(
-    required_variables: Set[str],
+    required_variables: set[str],
     varinfo: VarInfoFromDmr,
     dimensions_path: str,
     harmony_message: Message,
@@ -326,24 +324,47 @@ def get_x_y_index_ranges_from_coordinates(
 def get_longitude_index_range(
     bounding_box: BBox,
     longitude_array: MaskedArray,
-    bounds_array: MaskedArray = None,
+    bounds_array: MaskedArray | None = None,
 ) -> IndexRange:
-    """Return the index range of the longitude pixels that overlap the
-    bounding box. The bounding box spans from its western edge by
-    `get_bounding_box_longitude_span` degrees towards east. A pixel is selected
-    if it overlaps the bounding box span by more than a small `precision`. Only
-    differences between longitudes, modulo 360 degrees, are used. This way the
-    selection does not depend on the longitude range of the grid.
+    """Return the index range of the longitude pixels that overlap the bbox.
+
+    Longitude is periodic, and a grid may count it from -180 to 180 or from
+    0 to 360 degrees east. To be independent of that choice, longitude is
+    measured as a distance towards east from the western edge of the
+    bounding box, modulo 360 degrees. On that scale the bounding box always
+    spans from 0 to `get_bounding_box_longitude_span` degrees, whether or not
+    it crosses the Antimeridian or the Prime Meridian. Each pixel has a start
+    (its western edge, from 0 to 360) and an end (the start plus the pixel
+    width):
+
+        0          span                                360   distance (degrees)
+        |-----------|                                   |    bounding box
+           [--]                                              selected
+                  [--]                                       selected
+                         [--]                                not selected
+                                                      [--]   selected
+
+    The first two pixels start inside the bbox. The last pixel starts west
+    of the bounding box and continues past its western edge, which shows
+    as an end larger than 360 degrees.
+
+    A pixel is selected if it overlaps the bounding box by more than a small
+    `precision`. The precision guards against rounding in the stored
+    longitudes: an edge of a pixel and an edge of the bounding box that are
+    meant to be the same longitude can differ slightly, and without a
+    tolerance the pixel on the far side of that edge would be selected for an
+    overlap of that size. As a consequence, a pixel that overlaps the bounding
+    box by less than the precision is not selected.
 
     A bounding box with no longitudinal width selects the pixel that contains
-    its longitude, or both pixels if that longitude lies on the edge between them.
-    Also a bbox too narrow to overlap any pixel by more than the precision is
-    treated the same way.
+    its longitude, or both pixels if that longitude lies on the edge between
+    them (within one precision). A bounding box too narrow to overlap any
+    pixel by more than the precision is treated the same way.
 
     The selected pixels are returned as an `IndexRange`. If they continue
     from the last pixel of the grid to the first, the minimum index is larger
-    than the maximum index. If no pixel is selected, an `InvalidRequestedRange`
-    exception is raised.
+    than the maximum index (see `get_index_range_from_selection`). If no
+    pixel is selected, an `InvalidRequestedRange` exception is raised.
 
     """
     longitude_span = get_bounding_box_longitude_span(bounding_box)
@@ -361,7 +382,7 @@ def get_longitude_index_range(
     pixel_widths = upper_edges - lower_edges
 
     # Minimum required overlap for selection
-    precision = min(np.min(pixel_widths) / 1000.0, 0.00001)
+    precision = max(np.min(pixel_widths) / 1000.0, 0.0001)
 
     # Pixel edges measured from the western extent of the bbox
     pixel_starts = np.mod(lower_edges - bounding_box.west, 360.0)

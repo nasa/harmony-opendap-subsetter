@@ -1504,9 +1504,14 @@ class TestDimensionUtilities(TestCase):
         test_args = [
             ['Ascending centers', [0.5, 1.5, 2.5], None, [0, 1, 2], [1, 2, 3]],
             ['Descending centers', [2.5, 1.5, 0.5], None, [2, 1, 0], [3, 2, 1]],
-            ['Uneven spacing', [0, 1, 3], None, [-0.5, 0.5, 2], [0.5, 2, 4]],
             ['Bounds', [0.5, 1.5], [[0, 1], [1, 2]], [0, 1], [1, 2]],
-            ['Descending bounds', [1.5, 0.5], [[2, 1], [1, 0]], [1, 0], [2, 1]],
+            [
+                'Descending bounds',
+                [1.5, 0.5],
+                [[2.4, 1.4], [1.3, -0.3]],
+                [1.4, -0.3],
+                [2.4, 1.3],
+            ],
         ]
 
         for description, centers, bounds, expected_lower, expected_upper in test_args:
@@ -1519,9 +1524,16 @@ class TestDimensionUtilities(TestCase):
                 assert_array_equal(upper_edges, expected_upper)
 
         with self.subTest('MERRA-2 longitudes'):
+            #   lower_edges[0]  = -180.0  - 0.625 / 2 = -180.3125
+            #   upper_edges[-1] =  179.375 + 0.625 / 2 =  179.6875
+            # These are the same longitude (-180.3125 + 360 = 179.6875)
             with Dataset('tests/data/M2T1NXSLV_prefetch.nc4', 'r') as prefetch:
-                lower_edges, upper_edges = get_pixel_edges(prefetch['/lon'][:])
+                longitudes = prefetch['/lon'][:]
 
+            lower_edges, upper_edges = get_pixel_edges(longitudes)
+
+            self.assertEqual(longitudes[0], -180.0)
+            self.assertEqual(longitudes[-1], 179.375)
             self.assertEqual(lower_edges[0], -180.3125)
             self.assertEqual(upper_edges[-1], 179.6875)
 

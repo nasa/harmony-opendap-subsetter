@@ -811,16 +811,20 @@ class TestSpatial(TestCase):
         grids are the longitude dimension variables of these collections:
 
         MERRA-2 (M2T1NXSLV): 576 pixels centered from -180 to 179.375
-        degrees east, so the first pixel spans the Antimeridian.
+        degrees east, so the first pixel spans the Antimeridian (from
+        -180.3125 to -179.6875 degrees east).
 
         MERRA-21C: 1152 pixels centered from -180 to 179.6875 degrees east,
-        as in GEOS.m21c.asm.adg_tavg_1hr_glo_L1152x721_slv granules.
+        as in GEOS.m21c.asm.adg_tavg_1hr_glo_L1152x721_slv granules. The
+        first pixel also spans the Antimeridian (from -180.15625 to
+        -179.84375 degrees east).
 
         GPM_3IMERGHH: 3600 pixels from -180 to 180 degrees east, with a
         bounds variable.
 
         RSSMIF16D: 1440 pixels centered from 0.125 to 359.875 degrees east,
-        in ascending and descending order.
+        in ascending and descending order. The outer edges of the first
+        the last pixel are at 0 and 360 deg east.
 
         ATL16: 120 edge-aligned pixels from -180 to 180 degrees east, with
         the bounds that HOSS creates for edge-aligned dimensions.

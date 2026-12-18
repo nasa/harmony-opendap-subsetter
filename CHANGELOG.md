@@ -1,14 +1,5 @@
 ## [v1.5.0] - 2026-12-14
 
-### Changed
-
-- Removes the explicit platform flag for docker builds. The docker images are
-  are now able to build and run under arm64 architecture as well as amd64.
-  This change only affects developers ci/cd will continue to build amd64 images
-  as always.
-- The unused MERRA-2 `valid_range`, `valid_min`, and `valid_max` overrides for `/lon`,
-  `/lat`, and `/time` removed from `hoss_config.json`.
-
 ### Fixed
 
 - Longitude acts as a periodic variable and its index ranges are determined based on
@@ -18,6 +9,24 @@
 - Requests with bbox crossing the antimeridian for a grid with bounds variable return the lon-range that
   straddles the antimeridian, not the complement.
 - Longitude subsetting works regardless of the granule's longitude range convention.
+
+### Removed
+
+- The unused MERRA-2 `valid_range`, `valid_min`, and `valid_max` overrides for `/lon`,
+  `/lat`, and `/time` removed from `hoss_config.json`. The overrides were:
+  - `/lon`: `valid_range` to [-180.3125, 179.6875], `valid_min` to -180.3125, and
+    `valid_max` to 179.6875.
+  - `/lat`: `valid_range` to [-90.0, 90.0], `valid_min` to -90.0, and `valid_max`
+    to 90.0.
+  - `/time`: `valid_range` to [-2147483648, 2147483647], `valid_min` to -2147483647,
+    and `valid_max` to 2147483647.
+
+### Changed
+
+- Removes the explicit platform flag for docker builds. The docker images are
+  are now able to build and run under arm64 architecture as well as amd64.
+  This change only affects developers ci/cd will continue to build amd64 images
+  as always.
 
 ## [v1.4.1] - 2026-09-21
 

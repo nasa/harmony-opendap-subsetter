@@ -16,7 +16,7 @@ the antimeridian.
 
 import json
 from collections import namedtuple
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Union
 
 import numpy as np
 from harmony_service_lib.message import Message
@@ -25,18 +25,18 @@ from harmony_service_lib.util import Config, download
 from hoss.exceptions import InvalidInputGeoJSON, UnsupportedShapeFileFormat
 from hoss.harmony_log_context import get_logger
 
-AggCoordinates = List[Tuple[float]]
+AggCoordinates = list[tuple[float]]
 BBox = namedtuple('BBox', ['west', 'south', 'east', 'north'])
 Coordinates = Union[
-    List[float],
-    List[List[float]],
-    List[List[List[float]]],
-    List[List[List[List[float]]]],
+    list[float],
+    list[list[float]],
+    list[list[list[float]]],
+    list[list[list[list[float]]]],
 ]
-GeoJSON = Union[Dict, List]
+GeoJSON = Union[dict, list]
 
 
-def get_harmony_message_bbox(message: Message) -> Optional[BBox]:
+def get_harmony_message_bbox(message: Message) -> BBox | None:
     """Try to retrieve a bounding box from an input Harmony message. If there
     is no bounding box, return None.
 
@@ -81,13 +81,13 @@ def get_shape_file_geojson(local_shape_file_path: str) -> GeoJSON:
     by the Harmony request.
 
     """
-    with open(local_shape_file_path, 'r', encoding='utf-8') as file_handler:
+    with open(local_shape_file_path, encoding='utf-8') as file_handler:
         geojson_content = json.load(file_handler)
 
     return geojson_content
 
 
-def get_geographic_bbox(geojson_input: GeoJSON) -> Optional[BBox]:
+def get_geographic_bbox(geojson_input: GeoJSON) -> BBox | None:
     """This function takes a GeoJSON input and extracts the longitudinal and
     latitudinal extents from it. These extents describe a bounding box that
     minimally encompasses the specified shape.
@@ -147,7 +147,7 @@ def get_geographic_bbox(geojson_input: GeoJSON) -> Optional[BBox]:
     return BBox(bbox_west, bbox_south, bbox_east, bbox_north)
 
 
-def get_contiguous_bbox(grouped_coordinates: List[AggCoordinates]) -> Optional[BBox]:
+def get_contiguous_bbox(grouped_coordinates: list[AggCoordinates]) -> BBox | None:
     """Retrieve a bounding box that encapsulates all shape file geometries
     that do not cross the antimeridian.
 
@@ -172,7 +172,7 @@ def get_contiguous_bbox(grouped_coordinates: List[AggCoordinates]) -> Optional[B
     return contiguous_bbox
 
 
-def get_antimeridian_bbox(grouped_coordinates: List[AggCoordinates]) -> Optional[BBox]:
+def get_antimeridian_bbox(grouped_coordinates: list[AggCoordinates]) -> BBox | None:
     """Retrieve a bounding box that encapsulates all shape file geometries
     that cross the antimeridian. The output bounding box will also cross
     the antimeridian.
@@ -199,7 +199,7 @@ def get_antimeridian_bbox(grouped_coordinates: List[AggCoordinates]) -> Optional
 
 
 def get_antimeridian_geometry_bbox(
-    grouped_lons: Tuple[float], grouped_lats: Tuple[float]
+    grouped_lons: tuple[float], grouped_lats: tuple[float]
 ) -> BBox:
     """Combine the longitudes and latitudes for a single GeoJSON geometry into
     a bounding box that encapsulates that geometry. The input to this
@@ -239,8 +239,8 @@ def get_antimeridian_geometry_bbox(
 
 
 def get_latitude_range(
-    contiguous_bbox: Optional[BBox], antimeridian_bbox: Optional[BBox]
-) -> Tuple[float]:
+    contiguous_bbox: BBox | None, antimeridian_bbox: BBox | None
+) -> tuple[float]:
     """Retrieve the southern and northern extent for all bounding boxes. One
     of `contiguous_bbox` or `antimeridian_bbox` must not be `None`.
 
@@ -287,7 +287,7 @@ def get_bounding_box_longitude_span(bounding_box: BBox) -> float:
     return longitude_span
 
 
-def aggregate_all_geometries(geojson_input: GeoJSON) -> List[AggCoordinates]:
+def aggregate_all_geometries(geojson_input: GeoJSON) -> list[AggCoordinates]:
     """Parse the input GeoJSON object, and identify all items within it
     containing geometries. When items containing geometries are identified,
     functions are called to aggregate the coordinates within each geometry
@@ -333,8 +333,8 @@ def aggregate_all_geometries(geojson_input: GeoJSON) -> List[AggCoordinates]:
 
 
 def aggregate_geometry_coordinates(
-    coordinates: Coordinates, aggregated_coordinates: List[AggCoordinates] = None
-) -> List[AggCoordinates]:
+    coordinates: Coordinates, aggregated_coordinates: list[AggCoordinates] = None
+) -> list[AggCoordinates]:
     """Extract the aggregated latitude and longitude coordinates associated
     with all child items in the `coordinates` attribute of a GeoJSON
     geometry. The order of longitudes and latitudes are preserved to allow
@@ -397,7 +397,7 @@ def is_single_point(input_object) -> bool:
     )
 
 
-def flatten_list(list_of_lists: List[List]) -> List:
+def flatten_list(list_of_lists: list[list]) -> list:
     """Flatten the top level of a list of lists, to combine all elements in
     the child lists to be child elements at the top level of the object.
     For example:
@@ -410,7 +410,7 @@ def flatten_list(list_of_lists: List[List]) -> List:
 
 
 def crosses_antimeridian(
-    longitudes: List[Union[float, int]], longitude_threshold: float = 180.0
+    longitudes: list[float | int], longitude_threshold: float = 180.0
 ) -> bool:
     """Check if a specified list of ordered longitudes crosses the
     antimeridian (+/- 180 degrees east). This check assumes that any points
@@ -424,7 +424,7 @@ def crosses_antimeridian(
     return np.abs(np.diff(longitudes)).max() > longitude_threshold
 
 
-def get_bounding_box_lon_lat(bounding_box: List[float]) -> BBox:
+def get_bounding_box_lon_lat(bounding_box: list[float]) -> BBox:
     """Parse a GeoJSON bounding box attribute, and retrieve only the
     horizontal coordinates (West, South, East, North).
 

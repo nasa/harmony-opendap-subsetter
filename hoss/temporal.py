@@ -8,8 +8,7 @@ be combined with any other index ranges (e.g., spatial).
 
 """
 
-from datetime import datetime, timedelta, timezone
-from typing import List, Set
+from datetime import UTC, datetime, timedelta
 
 from dateutil import tz
 from dateutil.parser import parse as parse_datetime
@@ -40,7 +39,7 @@ def default_time_end():
 
 
 def get_temporal_index_ranges(
-    required_variables: Set[str],
+    required_variables: set[str],
     varinfo: VarInfoFromDmr,
     dimensions_path: str,
     harmony_message: Message,
@@ -109,12 +108,12 @@ def get_datetime_with_timezone(timestring: str) -> datetime:
     parsed_datetime = parse_datetime(timestring)
 
     if parsed_datetime.tzinfo is None:
-        parsed_datetime = parsed_datetime.replace(tzinfo=timezone.utc)
+        parsed_datetime = parsed_datetime.replace(tzinfo=UTC)
 
     return parsed_datetime
 
 
-def get_time_ref(units_time: str) -> List[datetime]:
+def get_time_ref(units_time: str) -> list[datetime]:
     """Retrieve the reference time (epoch) and time step size."""
     unit, epoch_str = units_time.split(' since ')
     ref_time = get_datetime_with_timezone(epoch_str)

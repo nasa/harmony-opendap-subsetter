@@ -1,6 +1,5 @@
 import unittest
 from logging import Logger, LoggerAdapter, getLogger
-from unittest.mock import Mock
 
 from hoss.harmony_log_context import get_logger, set_logger
 

@@ -5,8 +5,6 @@ wrapped by the `subset_granule` function, which is called from the
 
 """
 
-from typing import List, Set
-
 from harmony_service_lib.exceptions import NoDataException
 from harmony_service_lib.message import Message, Source
 from harmony_service_lib.message import Variable as HarmonyVariable
@@ -203,9 +201,9 @@ def get_varinfo(
 
 def get_required_variables(
     varinfo: VarInfoFromDmr,
-    variables: List[HarmonyVariable],
+    variables: list[HarmonyVariable],
     request_is_index_subset: bool,
-) -> Set[str]:
+) -> set[str]:
     """Iterate through all requested variables from the Harmony message and
     extract their full paths. Then use the
     `VarInfoFromDmr.get_required_variables` method to also return all those
@@ -240,7 +238,7 @@ def get_required_variables(
 
 
 def check_requested_variables_in_granule(
-    varinfo: VarInfoFromDmr, requested_variables: List[str]
+    varinfo: VarInfoFromDmr, requested_variables: list[str]
 ) -> bool:
     """Return True if all variables are in the granule. Raise NoDataException
     if any of the requested variables are not in the granule.
@@ -261,7 +259,7 @@ def check_requested_variables_in_granule(
 def fill_variables(
     output_path: str,
     varinfo: VarInfoFromDmr,
-    required_variables: Set[str],
+    required_variables: set[str],
     index_ranges: IndexRanges,
 ) -> None:
     """Check the index ranges for all dimension variables. If the minimum
@@ -298,7 +296,7 @@ def fill_variable(
     fill_ranges: IndexRanges,
     varinfo: VarInfoFromDmr,
     variable_path: str,
-    dimensions_to_fill: Set[str],
+    dimensions_to_fill: set[str],
 ) -> None:
     """Check if the variable has dimensions that require filling. If so,
     and if the variable is not the longitude itself, fill the data outside

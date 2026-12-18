@@ -15,7 +15,6 @@ from unittest.mock import call, patch
 
 import numpy as np
 from pyproj import CRS, Transformer
-from pyproj.exceptions import CRSError
 from shapely.geometry import Polygon, shape
 from varinfo import VarInfoFromDmr
 
@@ -53,7 +52,6 @@ from hoss.projection_utilities import (
     remove_non_finite_projected_values,
     remove_points_outside_grid_extents,
 )
-from tests import utilities
 from tests.utilities import assert_float_dict_almost_equal
 
 
@@ -91,7 +89,7 @@ class TestProjectionUtilities(TestCase):
     @staticmethod
     def read_geojson(geojson_base_name: str):
         """A helper function to extract GeoJSON from a supplied file path."""
-        with open(f'tests/geojson_examples/{geojson_base_name}', 'r') as file_handler:
+        with open(f'tests/geojson_examples/{geojson_base_name}') as file_handler:
             geojson_content = json.load(file_handler)
 
         return geojson_content

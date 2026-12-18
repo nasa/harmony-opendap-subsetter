@@ -5,8 +5,6 @@ varinfo.
 
 """
 
-from typing import Set
-
 from harmony_service_lib.message import Variable as HarmonyVariable
 from varinfo import VarInfoFromNetCDF4
 
@@ -16,7 +14,7 @@ from hoss.utilities import format_variable_set_string
 
 
 def check_invalid_variable_request(
-    requested_variables: Set[HarmonyVariable],
+    requested_variables: set[HarmonyVariable],
     varinfo: VarInfoFromNetCDF4,
 ) -> None:
     """Check if explicitly requested variables are listed as excluded in

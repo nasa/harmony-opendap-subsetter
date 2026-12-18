@@ -1,5 +1,4 @@
-from datetime import datetime, timedelta, timezone
-from gc import freeze
+from datetime import UTC, datetime, timedelta
 from shutil import rmtree
 from tempfile import mkdtemp
 from unittest import TestCase
@@ -175,7 +174,7 @@ class TestTemporal(TestCase):
         time_delta
 
         """
-        expected_datetime = datetime(2021, 12, 8, 0, 30, tzinfo=timezone.utc)
+        expected_datetime = datetime(2021, 12, 8, 0, 30, tzinfo=UTC)
 
         with self.subTest('units of minutes'):
             self.assertEqual(
@@ -208,7 +207,7 @@ class TestTemporal(TestCase):
     @freeze_time('2025-10-21 16:15:00 UTC')
     def test_get_datetime_with_timezone(self):
         """Ensure the string is parsed to datetime with timezone."""
-        expected_datetime = datetime(2021, 12, 8, 0, 30, tzinfo=timezone.utc)
+        expected_datetime = datetime(2021, 12, 8, 0, 30, tzinfo=UTC)
 
         with self.subTest('with space'):
             self.assertEqual(
@@ -237,13 +236,13 @@ class TestTemporal(TestCase):
             )
 
         with self.subTest('DEFAULT_TIME_START'):
-            expected_start_time = datetime(1, 1, 1, 0, 0, tzinfo=timezone.utc)
+            expected_start_time = datetime(1, 1, 1, 0, 0, tzinfo=UTC)
             self.assertEqual(
                 get_datetime_with_timezone(DEFAULT_TIME_START), expected_start_time
             )
 
         with self.subTest('default_end_time()'):
-            expected_stop_time = datetime(2025, 10, 21, 16, 15, tzinfo=timezone.utc)
+            expected_stop_time = datetime(2025, 10, 21, 16, 15, tzinfo=UTC)
             self.assertEqual(
                 get_datetime_with_timezone(default_time_end()), expected_stop_time
             )

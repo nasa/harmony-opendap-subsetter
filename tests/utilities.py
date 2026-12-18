@@ -2,7 +2,6 @@
 
 from collections import namedtuple
 from datetime import datetime
-from typing import List
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -67,7 +66,7 @@ def spy_on(method):
     return wrapper
 
 
-def create_stac(granules: List[Granule]) -> Catalog:
+def create_stac(granules: list[Granule]) -> Catalog:
     """Create a SpatioTemporal Asset Catalog (STAC). These are used as inputs
     for Harmony requests, containing the URL and other information for
     input granules.

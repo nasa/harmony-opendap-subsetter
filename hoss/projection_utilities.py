@@ -11,7 +11,7 @@ projected grids.
 """
 
 import json
-from typing import Dict, List, Optional, Tuple, Union, get_args
+from typing import Union, get_args
 
 import numpy as np
 from pyproj import CRS, Transformer
@@ -38,7 +38,7 @@ from hoss.exceptions import (
     MissingSpatialSubsetInformation,
 )
 
-Coordinates = Tuple[float]
+Coordinates = tuple[float]
 MultiShape = Union[GeometryCollection, MultiLineString, MultiPoint, MultiPolygon]
 Shape = Union[LineString, Point, Polygon, MultiShape]
 
@@ -60,7 +60,7 @@ def get_variable_crs(variable: str, varinfo: VarInfoFromDmr) -> CRS:
     return crs
 
 
-def get_grid_mapping_attributes(variable: str, varinfo: VarInfoFromDmr) -> Dict:
+def get_grid_mapping_attributes(variable: str, varinfo: VarInfoFromDmr) -> dict:
     """Check the metadata attributes for the variable to find the associated
     grid mapping variable.
 
@@ -102,9 +102,7 @@ def get_grid_mapping_attributes(variable: str, varinfo: VarInfoFromDmr) -> Dict:
         raise MissingGridMappingVariable(grid_mapping_var_name, variable) from exception
 
 
-def get_master_geotransform(
-    variable: str, varinfo: VarInfoFromDmr
-) -> Optional[List[int]]:
+def get_master_geotransform(variable: str, varinfo: VarInfoFromDmr) -> list[int] | None:
     """Retrieves the `master_geotransform` attribute from the grid mapping
     attributes of the given variable. If the `master_geotransform` attribute
     doesn't exist, a `None` value will be returned.
@@ -138,7 +136,7 @@ def get_geographic_spatial_extent(
 
 def get_projected_x_y_variables(
     varinfo: VarInfoFromDmr, variable: str
-) -> Tuple[Optional[str]]:
+) -> tuple[str | None]:
     """Retrieve the names of the projected x and y dimension variables
     associated with a variable. If either are not found, a `None` value
     will be returned for the absent dimension variable.
@@ -217,7 +215,7 @@ def get_projected_x_y_extents(
     shape_file: str = None,
     bounding_box: BBox = None,
     geographic_spatial_extent: BBox = None,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Retrieve the minimum and maximum values for a projected grid as derived
     from either a bounding box or GeoJSON shape file, both of which are
     defined in geographic coordinates.
@@ -276,8 +274,8 @@ def get_projected_x_y_extents(
 
 
 def get_filtered_points(
-    spatial_constraint_pts: List[Coordinates], granule_extent: BBox
-) -> List[Coordinates]:
+    spatial_constraint_pts: list[Coordinates], granule_extent: BBox
+) -> list[Coordinates]:
     """Returns spatial constraint lat/lon values clipped to the spatial
     extent of the granule or raises exception if entirely outside
     the granule
@@ -306,7 +304,7 @@ def get_filtered_points(
 
 def get_grid_geographic_info(
     x_values: np.ndarray, y_values: np.ndarray, crs: CRS
-) -> Tuple[BBox, float]:
+) -> tuple[BBox, float]:
     """Determine the geographic bounding box and the minimum geographic
     resolution of a projected grid, without holding the full 2-D
     latitude/longitude grid in memory.
@@ -353,7 +351,7 @@ def get_grid_geographic_info_by_rows(
     grid_lons: np.ndarray,
     running_bbox: BBox | None,
     running_resolution: float | None,
-) -> Tuple[BBox, float]:
+) -> tuple[BBox, float]:
     """Fold a two-row window of projected latitudes and longitudes into the
     running geographic bounding box and minimum resolution. The returned
     bounding box encompasses both the window and the previous running box,
@@ -383,7 +381,7 @@ def get_grid_geographic_info_by_rows(
 
 def get_row_lat_lons(
     x_values: np.ndarray, y_value: float, to_geo_transformer: Transformer
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Project a single grid row to geographic coordinates: the full x
     dimension paired with one constant y value. Returns the 1-D latitude and
     longitude arrays for that row.
@@ -414,7 +412,7 @@ def get_geographic_resolution(longitudes: np.ndarray, latitudes: np.ndarray) -> 
 
 def get_densified_perimeter(
     resolution: float, shape_file: str = None, bounding_box: BBox = None
-) -> List[Coordinates]:
+) -> list[Coordinates]:
     """Take a shape file or bounding box, as defined by the input Harmony
     request, and return a full set of points that correspond to the
     exterior of any GeoJSON shape fixed to the resolution of the projected
@@ -426,7 +424,7 @@ def get_densified_perimeter(
             get_bbox_polygon(bounding_box), resolution
         )
     elif shape_file is not None:
-        with open(shape_file, 'r', encoding='utf-8') as file_handler:
+        with open(shape_file, encoding='utf-8') as file_handler:
             geojson_content = json.load(file_handler)
 
         resolved_geojson = get_resolved_features(geojson_content, resolution)
@@ -453,8 +451,8 @@ def get_bbox_polygon(bounding_box: BBox) -> Polygon:
 
 
 def get_resolved_features(
-    geojson_content: Dict, resolution: float
-) -> List[Coordinates]:
+    geojson_content: dict, resolution: float
+) -> list[Coordinates]:
     """Parse GeoJSON read from a file. Once `shapely.geometry.shape` objects
     have been created for all features, these features will be resolved
     using the supplied resolution of the projected grid.
@@ -501,7 +499,7 @@ def get_resolved_features(
     return resolved_features
 
 
-def get_resolved_feature(feature: Shape, resolution: float) -> List[Coordinates]:
+def get_resolved_feature(feature: Shape, resolution: float) -> list[Coordinates]:
     """Take an input `shapely` feature, such as a GeoJSON Point, LineString,
     Polygon or multiple of those options, and return a list of coordinates
     on that feature at the supplied resolution. This resolution corresponds
@@ -547,8 +545,8 @@ def get_resolved_feature(feature: Shape, resolution: float) -> List[Coordinates]
 
 
 def get_resolved_geometry(
-    geometry_points: List[Coordinates], resolution: float, is_closed: bool = True
-) -> List[Coordinates]:
+    geometry_points: list[Coordinates], resolution: float, is_closed: bool = True
+) -> list[Coordinates]:
     """Iterate through all pairs of consecutive points and ensure that, if
     those points are further apart than the resolution of the input data,
     additional points are placed along that edge at regular intervals. Each
@@ -581,7 +579,7 @@ def get_resolved_geometry(
 
 def get_resolved_line(
     point_one: Coordinates, point_two: Coordinates, resolution: float
-) -> List[Coordinates]:
+) -> list[Coordinates]:
     """A function that takes two consecutive points from either an exterior
     ring of a `shapely.geometry.Polygon` object or the coordinates of a
     `LineString` object and places equally spaced points along that line
@@ -600,10 +598,10 @@ def get_resolved_line(
 
 
 def get_x_y_extents_from_geographic_perimeter(
-    points: List[Coordinates],
+    points: list[Coordinates],
     crs: CRS,
     granule_extent_projected_meters: dict[str, float],
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Take an input list of (longitude, latitude) coordinates that define the
     exterior of the input GeoJSON shape or bounding box, and project those
     points to the target grid. Then return the minimum and maximum values

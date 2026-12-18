@@ -1,6 +1,5 @@
 import json
 from os.path import join as path_join
-from typing import Dict, List, Optional
 from unittest import TestCase
 from unittest.mock import ANY, patch
 
@@ -45,13 +44,13 @@ class TestAdapter(TestCase):
         self,
         collection_id: str,
         collection_short_name: str,
-        variable_list: List[str],
+        variable_list: list[str],
         user: str,
-        is_synchronous: Optional[bool] = None,
-        bounding_box: Optional[List[float]] = None,
-        temporal_range: Optional[Dict[str, str]] = None,
-        shape_file: Optional[str] = None,
-        dimensions: Optional[List[Dict]] = None,
+        is_synchronous: bool | None = None,
+        bounding_box: list[float] | None = None,
+        temporal_range: dict[str, str] | None = None,
+        shape_file: str | None = None,
+        dimensions: list[dict] | None = None,
     ) -> Message:
         """Create a Harmony Message object with the requested attributes."""
         variables = [{'name': variable} for variable in variable_list]
@@ -607,7 +606,7 @@ class TestAdapter(TestCase):
         the Harmony stage function throws an exception.
 
         """
-        mock_stage.side_effect = Exception("Connection timeout")
+        mock_stage.side_effect = Exception('Connection timeout')
         mock_subset_granule.return_value = '/path/to/output.nc'
         mock_get_mimetype.return_value = ('application/x-netcdf4', None)
 

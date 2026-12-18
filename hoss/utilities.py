@@ -9,7 +9,6 @@ import re
 from os import sep
 from os.path import splitext
 from shutil import move
-from typing import Dict, Optional, Set, Tuple
 from urllib.parse import quote
 from uuid import uuid4
 
@@ -31,7 +30,7 @@ from hoss.exceptions import (
 from hoss.harmony_log_context import get_logger
 
 
-def get_file_mimetype(file_name: str) -> Tuple[Optional[str], Optional[str]]:
+def get_file_mimetype(file_name: str) -> tuple[str | None, str | None]:
     """This function tries to infer the MIME type of a file string. If
     the `mimetypes.guess_type` function cannot guess the MIME type of the
     granule, a default value is returned, which assumes that the file is
@@ -48,7 +47,7 @@ def get_file_mimetype(file_name: str) -> Tuple[Optional[str], Optional[str]]:
 
 def get_opendap_nc4(
     url: str,
-    required_variables: Set[str],
+    required_variables: set[str],
     output_dir: str,
     access_token: str,
     config: Config,
@@ -114,7 +113,7 @@ def format_request_url(url: str, constraint_expression: str):
     return f'{url}?dap4.ce={constraint_expression}'
 
 
-def get_constraint_expression(variables: Set[str]) -> str:
+def get_constraint_expression(variables: set[str]) -> str:
     """Take a set of variables and return a URL encoded, semi-colon separated
     DAP4 constraint expression to retrieve those variables. Each variable
     may or may not specify their index ranges.
@@ -181,7 +180,7 @@ def download_url(
     return response
 
 
-def format_variable_set_string(variable_set: Set[str]) -> str:
+def format_variable_set_string(variable_set: set[str]) -> str:
     """Take an input set of variable strings and return a string that does not
     contain curly braces, for compatibility with Harmony logging.
 
@@ -189,7 +188,7 @@ def format_variable_set_string(variable_set: Set[str]) -> str:
     return ', '.join(variable_set)
 
 
-def format_dictionary_string(dictionary: Dict) -> str:
+def format_dictionary_string(dictionary: dict) -> str:
     """Take an input dictionary and return a string that does not contain
     curly braces (assuming the dictionary is not nested, or doesn't contain
     set values).
@@ -198,7 +197,7 @@ def format_dictionary_string(dictionary: Dict) -> str:
     return '\n'.join([f'{key}: {value}' for key, value in dictionary.items()])
 
 
-def get_value_or_default(value: Optional[float], default: float) -> float:
+def get_value_or_default(value: float | None, default: float) -> float:
     """A helper function that will either return the value, if it is supplied,
     or a default value if not.
 

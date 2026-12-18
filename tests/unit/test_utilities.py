@@ -38,14 +38,14 @@ class TestUtilities(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.harmony_500_error = ServerException('I can\'t do that')
+        cls.harmony_500_error = ServerException("I can't do that")
         cls.harmony_500_status_code_error = ServerException(
             'Unable to download due to status code: 500 and content'
         )
         cls.harmony_400_status_code_error = ServerException(
             'Unable to download due to status code: 400 and content'
         )
-        cls.harmony_auth_error = ForbiddenException('You can\'t do that.')
+        cls.harmony_auth_error = ForbiddenException("You can't do that.")
         cls.config = config(validate=False)
         cls.logger = getLogger('test')
         set_logger(cls.logger)

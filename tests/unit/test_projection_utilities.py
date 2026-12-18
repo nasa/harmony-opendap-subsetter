@@ -15,7 +15,6 @@ from unittest.mock import call, patch
 
 import numpy as np
 from pyproj import CRS, Transformer
-from pyproj.exceptions import CRSError
 from shapely.geometry import Polygon, shape
 from varinfo import VarInfoFromDmr
 
@@ -53,7 +52,6 @@ from hoss.projection_utilities import (
     remove_non_finite_projected_values,
     remove_points_outside_grid_extents,
 )
-from tests import utilities
 from tests.utilities import assert_float_dict_almost_equal
 
 
@@ -91,7 +89,7 @@ class TestProjectionUtilities(TestCase):
     @staticmethod
     def read_geojson(geojson_base_name: str):
         """A helper function to extract GeoJSON from a supplied file path."""
-        with open(f'tests/geojson_examples/{geojson_base_name}', 'r') as file_handler:
+        with open(f'tests/geojson_examples/{geojson_base_name}') as file_handler:
             geojson_content = json.load(file_handler)
 
         return geojson_content
@@ -188,7 +186,7 @@ class TestProjectionUtilities(TestCase):
         ):
             mock_get_grid_mapping_attributes.side_effect = None
             mock_get_grid_mapping_attributes.return_value = {
-                'crs_wkt': '"PROJCS[\"NSIDC Sea Ice Polar Stereographic South\",GEOGCS[\"Unspecified datum based upon the Hughes 1980 ellipsoid\",DATUM[\"Not_specified_based_on_Hughes_1980_ellipsoid\",SPHEROID[\"Hughes 1980\",6378273,298.279411123061,AUTHORITY[\"EPSG\",\"7058\"]],AUTHORITY[\"EPSG\",\"6054\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4054\"]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",70],PARAMETER[\"central_meridian\",-45],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"X\",EAST],AXIS[\"Y\",NORTH],AUTHORITY[\"EPSG\",\"3411\"]]',
+                'crs_wkt': '"PROJCS["NSIDC Sea Ice Polar Stereographic South",GEOGCS["Unspecified datum based upon the Hughes 1980 ellipsoid",DATUM["Not_specified_based_on_Hughes_1980_ellipsoid",SPHEROID["Hughes 1980",6378273,298.279411123061,AUTHORITY["EPSG","7058"]],AUTHORITY["EPSG","6054"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4054"]],PROJECTION["Polar_Stereographic"],PARAMETER["latitude_of_origin",70],PARAMETER["central_meridian",-45],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["X",EAST],AXIS["Y",NORTH],AUTHORITY["EPSG","3411"]]',
                 'srid': 'urn:ogc:def:crs:EPSG::3412',
             }
 
@@ -363,7 +361,7 @@ class TestProjectionUtilities(TestCase):
                 'hoss/hoss_config.json',
             )
             expected_grid_mapping_attributes = {
-                'crs_wkt': '\"PROJCS[\"NSIDC Sea Ice Polar Stereographic North\",GEOGCS[\"Unspecified datum based upon the Hughes 1980 ellipsoid\",DATUM[\"Not_specified_based_on_Hughes_1980_ellipsoid\",SPHEROID[\"Hughes 1980\",6378273,298.279411123061,AUTHORITY[\"EPSG\",\"7058\"]],AUTHORITY[\"EPSG\",\"6054\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4054\"]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",70],PARAMETER[\"central_meridian\",-45],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"X\",EAST],AXIS[\"Y\",NORTH],AUTHORITY[\"EPSG\",\"3411\"]]',
+                'crs_wkt': '"PROJCS["NSIDC Sea Ice Polar Stereographic North",GEOGCS["Unspecified datum based upon the Hughes 1980 ellipsoid",DATUM["Not_specified_based_on_Hughes_1980_ellipsoid",SPHEROID["Hughes 1980",6378273,298.279411123061,AUTHORITY["EPSG","7058"]],AUTHORITY["EPSG","6054"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4054"]],PROJECTION["Polar_Stereographic"],PARAMETER["latitude_of_origin",70],PARAMETER["central_meridian",-45],PARAMETER["scale_factor",1],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["X",EAST],AXIS["Y",NORTH],AUTHORITY["EPSG","3411"]]',
                 'proj4text': '+proj=stere +lat_0=90 +lat_ts=70 +lon_0=-45 +k=1 +x_0=0 +y_0=0 +a=6378273 +b=6356889.449 +units=m +no_defs',
                 'false_easting': 0.0,
                 'false_northing': 0.0,
@@ -434,7 +432,6 @@ class TestProjectionUtilities(TestCase):
         }
 
         with self.subTest('Bounding box input'):
-
             assert_float_dict_almost_equal(
                 get_projected_x_y_extents(
                     x_values, y_values, crs, bounding_box=bounding_box
@@ -1466,10 +1463,10 @@ class TestProjectionUtilities(TestCase):
         """
 
         granule_extent = {
-            "x_min": -9000000,
-            "x_max": 9000000,
-            "y_min": -9000000,
-            "y_max": 9000000,
+            'x_min': -9000000,
+            'x_max': 9000000,
+            'y_min': -9000000,
+            'y_max': 9000000,
         }
         points = [(-180, 75), (-90, 75), (0, 75), (90, 75)]
         crs = CRS.from_epsg(6931)
@@ -1492,10 +1489,10 @@ class TestProjectionUtilities(TestCase):
 
         """
         granule_extent_projected_meters = {
-            "x_min": -9000000,
-            "x_max": 9000000,
-            "y_min": -9000000,
-            "y_max": 9000000,
+            'x_min': -9000000,
+            'x_max': 9000000,
+            'y_min': -9000000,
+            'y_max': 9000000,
         }
         crs = CRS.from_cf(
             {
@@ -1552,12 +1549,12 @@ class TestProjectionUtilities(TestCase):
 
         """
         granule_extent = {
-            "x_min": -1000.0,
-            "x_max": 1000.0,
-            "y_min": -1000.0,
-            "y_max": 1000.0,
+            'x_min': -1000.0,
+            'x_max': 1000.0,
+            'y_min': -1000.0,
+            'y_max': 1000.0,
         }
-        with self.subTest("Perimeter exceeds grid extents in all axes"):
+        with self.subTest('Perimeter exceeds grid extents in all axes'):
             self.assertTrue(
                 perimeter_surrounds_grid(
                     np.array(
@@ -1569,7 +1566,7 @@ class TestProjectionUtilities(TestCase):
                     granule_extent,
                 )
             )
-        with self.subTest("Perimeter does not surround grid"):
+        with self.subTest('Perimeter does not surround grid'):
             self.assertFalse(
                 perimeter_surrounds_grid(
                     np.array(
@@ -1637,13 +1634,13 @@ class TestProjectionUtilities(TestCase):
         )
 
         granule_extent = {
-            "x_min": -1000.012345678,
-            "x_max": 1000.012345678,
-            "y_min": -1000.012345678,
-            "y_max": 1000.012345678,
+            'x_min': -1000.012345678,
+            'x_max': 1000.012345678,
+            'y_min': -1000.012345678,
+            'y_max': 1000.012345678,
         }
 
-        with self.subTest("Perimeter contains some valid points within grid extent"):
+        with self.subTest('Perimeter contains some valid points within grid extent'):
             x, y = remove_points_outside_grid_extents(
                 points_x, points_y, granule_extent
             )
@@ -1651,7 +1648,7 @@ class TestProjectionUtilities(TestCase):
             assert np.allclose(expected_x, x, atol=1e-9, rtol=0)
             assert np.allclose(expected_y, y, atol=1e-9, rtol=0)
 
-        with self.subTest("Perimeter has no valid points within the grid extent"):
+        with self.subTest('Perimeter has no valid points within the grid extent'):
             with self.assertRaises(InvalidRequestedRange):
                 remove_points_outside_grid_extents(
                     np.array([-2000.1, -1000.1, -900, -500, 200.3, 700.1, 1200.5]),
@@ -1723,14 +1720,14 @@ class TestProjectionUtilities(TestCase):
             mock_get_grid_mapping_attributes.return_value = {
                 'master_geotransform': [-9000000, 3000, 0, 9000000, 0, -3000]
             }
-            result = get_master_geotransform("test_variable", varinfo)
+            result = get_master_geotransform('test_variable', varinfo)
             self.assertEqual(result, [-9000000, 3000, 0, 9000000, 0, -3000])
 
         with self.subTest('grid mapping attributes do not contain master geotransform'):
             mock_get_grid_mapping_attributes.return_value = {
                 'fake_attribute': [-9000000, 3000, 0, 9000000, 0, -3000]
             }
-            result = get_master_geotransform("test_variable", varinfo)
+            result = get_master_geotransform('test_variable', varinfo)
             self.assertIsNone(result)
 
     def test_get_geographic_spatial_extent(self):
@@ -1747,7 +1744,7 @@ class TestProjectionUtilities(TestCase):
 
         with self.subTest('grid mapping attribute contains geographic spatial extent'):
             result = get_geographic_spatial_extent(
-                "/Freeze_Thaw_Retrieval_Data_Polar/altitude_dem", varinfo
+                '/Freeze_Thaw_Retrieval_Data_Polar/altitude_dem', varinfo
             )
             self.assertEqual(result, BBox(west=-180.0, south=0, east=180.0, north=90.0))
 
@@ -1755,6 +1752,6 @@ class TestProjectionUtilities(TestCase):
             'grid mapping attribute does not contain geographic spatial extent'
         ):
             result = get_geographic_spatial_extent(
-                "/Freeze_Thaw_Retrieval_Data_Global/altitude_dem", varinfo
+                '/Freeze_Thaw_Retrieval_Data_Global/altitude_dem', varinfo
             )
             self.assertIsNone(result)

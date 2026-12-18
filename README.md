@@ -244,9 +244,8 @@ checking the repository for some coding standard best practices. These include:
 * Removing trailing whitespaces.
 * Removing blank lines at the end of a file.
 * JSON files have valid formats.
-* [ruff](https://github.com/astral-sh/ruff) Python linting checks.
-* [black](https://black.readthedocs.io/en/stable/index.html) Python code
-  formatting checks.
+* [ruff](https://github.com/astral-sh/ruff) Python linting and code formatting
+  checks, configured in `ruff.toml`.
 
 To enable these checks:
 

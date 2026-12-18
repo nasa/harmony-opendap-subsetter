@@ -11,7 +11,7 @@ from varinfo import VarInfoFromNetCDF4
 @pytest.fixture(scope='function')
 def logger():
     """Logger fixture."""
-    return logging.getLogger("test_logger")
+    return logging.getLogger('test_logger')
 
 
 @pytest.fixture(scope='function')
@@ -44,7 +44,7 @@ def sample_hdf5_file(tmp_path):
     sample file.
 
     """
-    temp_filename = tmp_path / "test.h5"
+    temp_filename = tmp_path / 'test.h5'
 
     # Create an empty HDF5 file.
     with Dataset(temp_filename, 'w'):

@@ -53,7 +53,7 @@ def test_check_invalid_variable_request_exclusions(mocker, mock_varinfo):
     assert excluded_string1 in error_msg
     assert excluded_string2 in error_msg
     assert (
-        "Some variables requested are not supported and could not be processed:"
+        'Some variables requested are not supported and could not be processed:'
         in error_msg
     )
 

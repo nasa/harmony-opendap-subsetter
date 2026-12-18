@@ -1,12 +1,9 @@
 from logging import getLogger
-from os.path import exists
 from unittest import TestCase
-from unittest.mock import ANY, patch
 
 import numpy as np
 from harmony_service_lib.util import config
 from netCDF4 import Dataset
-from numpy.testing import assert_array_equal
 from pyproj import CRS
 from varinfo import VarInfoFromDmr
 
@@ -31,7 +28,6 @@ from hoss.coordinate_utilities import (
 from hoss.exceptions import (
     IncompatibleCoordinateVariables,
     InvalidCoordinateData,
-    InvalidCoordinateVariable,
     MissingCoordinateVariable,
     MissingVariable,
     UnsupportedDimensionOrder,
@@ -468,7 +464,7 @@ class TestCoordinateUtilities(TestCase):
                 )
             self.assertEqual(
                 context.exception.message,
-                'No distinct valid coordinate points - ' 'dim_index=0, dim_value=2',
+                'No distinct valid coordinate points - dim_index=0, dim_value=2',
             )
 
         with self.subTest('invalid dimension indices'):
@@ -481,7 +477,7 @@ class TestCoordinateUtilities(TestCase):
                 )
             self.assertEqual(
                 context.exception.message,
-                'No distinct valid coordinate points - ' 'dim_index=5, dim_value=100',
+                'No distinct valid coordinate points - dim_index=5, dim_value=100',
             )
 
     def test_get_2d_coordinate_array(self):
@@ -511,11 +507,9 @@ class TestCoordinateUtilities(TestCase):
         with self.subTest('Missing coordinate'):
             with Dataset(self.nc4file, 'r') as prefetch_dataset:
                 with self.assertRaises(MissingCoordinateVariable) as context:
-                    coord_arr = (
-                        get_2d_coordinate_array(
-                            prefetch_dataset,
-                            '/Soil_Moisture_Retrieval_Data_AM/longitude_centroid',
-                        ),
+                    get_2d_coordinate_array(
+                        prefetch_dataset,
+                        '/Soil_Moisture_Retrieval_Data_AM/longitude_centroid',
                     )
                     self.assertEqual(
                         context.exception.message,
@@ -931,7 +925,7 @@ class TestCoordinateUtilities(TestCase):
                 {'/Soil_Moisture_Retrieval_Data_AM/variable_has_anonymous_dim'},
             )
         with self.subTest(
-            'retrieves variables with fake dimensions,' 'when the request has both'
+            'retrieves variables with fake dimensions,when the request has both'
         ):
             variables_with_fake_dims = get_variables_with_anonymous_dims(
                 self.test_varinfo,

@@ -8,7 +8,6 @@ requests were made to OPeNDAP.
 
 from shutil import copy, rmtree
 from tempfile import mkdtemp
-from typing import Dict, Set
 from unittest import TestCase
 from unittest.mock import ANY, Mock, call, patch
 
@@ -22,12 +21,10 @@ from pystac import Catalog
 from varinfo import VarInfoFromDmr
 
 from hoss.adapter import HossAdapter
-from hoss.exceptions import InvalidVariableRequest, UrlAccessForbidden
 from tests.utilities import Granule, create_stac, write_dmr
 
 
 class TestHossEndToEnd(TestCase):
-
     @classmethod
     def setUpClass(cls):
         """Test fixture that can be set once for all tests in the class."""
@@ -41,19 +38,19 @@ class TestHossEndToEnd(TestCase):
         cls.atl16_variable = '/global_asr_obs_grid'
         cls.staging_location = 's3://example-bucket/'
 
-        with open('tests/data/ATL03_example.dmr', 'r') as file_handler:
+        with open('tests/data/ATL03_example.dmr') as file_handler:
             cls.atl03_dmr = file_handler.read()
 
-        with open('tests/data/rssmif16d_example.dmr', 'r') as file_handler:
+        with open('tests/data/rssmif16d_example.dmr') as file_handler:
             cls.rssmif16d_dmr = file_handler.read()
 
-        with open('tests/data/M2T1NXSLV_example.dmr', 'r') as file_handler:
+        with open('tests/data/M2T1NXSLV_example.dmr') as file_handler:
             cls.m2t1nxslv_dmr = file_handler.read()
 
-        with open('tests/data/GPM_3IMERGHH_example.dmr', 'r') as file_handler:
+        with open('tests/data/GPM_3IMERGHH_example.dmr') as file_handler:
             cls.gpm_imerghh_dmr = file_handler.read()
 
-        with open('tests/data/ATL16_prefetch.dmr', 'r') as file_handler:
+        with open('tests/data/ATL16_prefetch.dmr') as file_handler:
             cls.atl16_dmr = file_handler.read()
 
     def setUp(self):
@@ -65,7 +62,7 @@ class TestHossEndToEnd(TestCase):
         rmtree(self.tmp_dir)
 
     def assert_valid_request_data(
-        self, request_data: Dict, expected_variables: Set[str]
+        self, request_data: dict, expected_variables: set[str]
     ):
         """Check the contents of the request data sent to the OPeNDAP server
         when retrieving a NetCDF-4 file. This should ensure that a URL

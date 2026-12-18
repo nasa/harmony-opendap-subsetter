@@ -2,7 +2,6 @@
 
 from collections import namedtuple
 from datetime import datetime
-from typing import List
 from unittest.mock import MagicMock
 
 import numpy as np
@@ -67,7 +66,7 @@ def spy_on(method):
     return wrapper
 
 
-def create_stac(granules: List[Granule]) -> Catalog:
+def create_stac(granules: list[Granule]) -> Catalog:
     """Create a SpatioTemporal Asset Catalog (STAC). These are used as inputs
     for Harmony requests, containing the URL and other information for
     input granules.
@@ -103,9 +102,9 @@ def assert_float_dict_almost_equal(dict1, dict2, decimal=8):
     almost equivalence.
 
     """
-    assert (
-        dict1.keys() == dict2.keys()
-    ), f"Keys mismatch: {dict1.keys()} != {dict2.keys()}"
+    assert dict1.keys() == dict2.keys(), (
+        f'Keys mismatch: {dict1.keys()} != {dict2.keys()}'
+    )
     for key in dict1:
         np.testing.assert_almost_equal(
             dict1[key],

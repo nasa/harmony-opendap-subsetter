@@ -1,8 +1,12 @@
-## [unreleased] - 2026-12-18
+## [v1.5.1] - 2026-12-18
 
 ### Changed
 
-- Replaces `black` with `ruff` for formatting, and expands the `ruff` lint rules (now in `ruff.toml`). No functional changes intended.
+- No functional changes intended.
+  - The service Docker image now uses Python 3.14 (`python:3.14-slim-trixie`).
+  - Updated service dependencies.
+  - Replaces `black` with `ruff` for formatting, and expands the `ruff` lint rules (now in `ruff.toml`).
+
 
 ## [v1.5.0] - 2026-12-14
 
@@ -342,6 +346,7 @@ Repository structure changes include:
 
 For more information on internal releases prior to NASA open-source approval,
 see legacy-CHANGELOG.md.
+[v1.5.1]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.5.1
 [v1.5.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.5.0
 [v1.4.1]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.4.1
 [v1.4.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.4.0

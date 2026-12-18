@@ -1,4 +1,25 @@
-## [Unreleased]
+## [v1.5.0] - 2026-12-14
+
+### Fixed
+
+- Longitude acts as a periodic variable and its index ranges are determined based on
+  the overlap between the longitude coordinate pixels and the bbox.
+- Bounding box covering full lon-range returns all longitudes for MERRA-2 and MERRA-21C.
+  The same type of requests also return correct results for RSSMIF16D (0 to 360) and ATL16 (edge-aligned).
+- Requests with bbox crossing the antimeridian for a grid with bounds variable return the lon-range that
+  straddles the antimeridian, not the complement.
+- Longitude subsetting works regardless of the granule's longitude range convention.
+
+### Removed
+
+- The unused MERRA-2 `valid_range`, `valid_min`, and `valid_max` overrides for `/lon`,
+  `/lat`, and `/time` removed from `hoss_config.json`. The overrides were:
+  - `/lon`: `valid_range` to [-180.3125, 179.6875], `valid_min` to -180.3125, and
+    `valid_max` to 179.6875.
+  - `/lat`: `valid_range` to [-90.0, 90.0], `valid_min` to -90.0, and `valid_max`
+    to 90.0.
+  - `/time`: `valid_range` to [-2147483648, 2147483647], `valid_min` to -2147483647,
+    and `valid_max` to 2147483647.
 
 ### Changed
 
@@ -315,6 +336,7 @@ Repository structure changes include:
 
 For more information on internal releases prior to NASA open-source approval,
 see legacy-CHANGELOG.md.
+[v1.5.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.5.0
 [v1.4.1]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.4.1
 [v1.4.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.4.0
 [v1.3.0]: https://github.com/nasa/harmony-opendap-subsetter/releases/tag/1.3.0

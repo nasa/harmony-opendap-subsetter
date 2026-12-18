@@ -515,21 +515,6 @@ def get_fill_slice(dimension: str, fill_ranges: IndexRanges) -> slice:
     return fill_slice
 
 
-def get_dimension_extents(dimension_array: np.ndarray) -> tuple[float]:
-    """Fit the dimension with a straight line, and find the outer edge of the
-    first and last pixel, assuming the supplied values lie at the centre of
-    each pixel.
-
-    """
-    dimension_indices = np.arange(dimension_array.size)
-    gradient, _ = np.polyfit(dimension_indices, dimension_array, 1)
-
-    min_extent = dimension_array.min() - np.abs(gradient) / 2.0
-    max_extent = dimension_array.max() + np.abs(gradient) / 2.0
-
-    return (min_extent, max_extent)
-
-
 def get_requested_index_ranges(
     required_variables: set[str],
     varinfo: VarInfoFromDmr,
@@ -681,3 +666,79 @@ def is_almost_in(value: float, array: np.ndarray) -> bool:
     return np.any(
         np.isclose(array, np.full_like(array, value), rtol=0, atol=array_precision)
     )
+
+
+def get_pixel_edges(
+    dimension_array: MaskedArray, bounds_array: MaskedArray | None = None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return the lower and upper edges of each pixel of a dimension, as two
+    arrays in the order of the dimension. The dimension values are assumed
+    to be monotonic.
+
+    If a bounds variable is available, the edges of each pixel are the smaller
+    and the larger of its two bounds values. This assumes the bounds of a
+    do not wrap around the grid's edge.
+
+    Without a bounds variable, the dimension values are the pixel centers.
+    The edge between two neighboring pixels is the midpoint of their centers,
+    and the outer edge of the first and last pixel is as far from the pixel
+    center as the inner edge of that pixel.
+
+    """
+    if bounds_array is not None:
+        bounds = np.ma.getdata(bounds_array).astype(np.float64)
+        return bounds.min(axis=1), bounds.max(axis=1)
+
+    centers = np.ma.getdata(dimension_array).astype(np.float64)
+    midpoints = (centers[:-1] + centers[1:]) / 2.0
+    edges = np.concatenate(
+        (
+            [2.0 * centers[0] - midpoints[0]],
+            midpoints,
+            [2.0 * centers[-1] - midpoints[-1]],
+        )
+    )
+
+    return np.minimum(edges[:-1], edges[1:]), np.maximum(edges[:-1], edges[1:])
+
+
+def get_index_range_from_selection(selected: np.ndarray) -> IndexRange:
+    """Convert a boolean array, which is True for each selected pixel of a
+    dimension, into an `IndexRange` of the first and the last selected pixel.
+
+    The selected pixels are expected to form a single run, as the longitude
+    pixels that overlap a bounding box do. Because longitude is periodic, the
+    run can continue from the last pixel of the array to the first. There are
+    three cases:
+
+    - No pixel is selected: an `InvalidRequestedRange` exception is raised.
+    - The run does not continue from the last pixel to the first, meaning the
+      indices of the selected pixels are consecutive, and the range is their
+      first and last values. For example, [False, True, True, False]
+      gives (1, 2). This includes the case where all pixels are selected.
+    - The run continues from the last pixel to the first. The unselected
+      pixels then lie in one block inside the array, and the indices of the
+      selected pixels jump across that block once: [True, True, False, True]
+      has selected indices [0, 1, 3]. The run starts after the jump and ends
+      before it, so the range is (3, 1).
+
+    In the last case the start index is larger than the end index and indicates
+    that the edge of the grid has been crossed.
+
+    """
+    selected_indices = np.flatnonzero(selected)
+
+    if selected_indices.size == 0:
+        raise InvalidRequestedRange()
+
+    # Positions in `selected_indices` after which the next selected index is
+    # not the next pixel, i.e., where a block of unselected pixels sits between
+    # two selected pixels.
+    gaps = np.flatnonzero(np.diff(selected_indices) > 1)
+
+    if gaps.size == 0:
+        # A single run of consecutive indices, which may be the whole array.
+        return (int(selected_indices[0]), int(selected_indices[-1]))
+
+    # The selection starts after the unselected pixels, and ends before them.
+    return (int(selected_indices[gaps[0] + 1]), int(selected_indices[gaps[0]]))

@@ -21,11 +21,12 @@ from hoss.dimension_utilities import (
     get_bounds_array,
     get_configured_index_dimensions,
     get_dimension_bounds,
-    get_dimension_extents,
     get_dimension_index_range,
     get_dimension_indices_from_bounds,
     get_dimension_indices_from_values,
     get_fill_slice,
+    get_index_range_from_selection,
+    get_pixel_edges,
     get_prefetch_variables,
     get_range_strings,
     get_requested_index_ranges,
@@ -818,36 +819,6 @@ class TestDimensionUtilities(TestCase):
             self.config,
         )
 
-    def test_get_dimension_extents(self):
-        """Ensure that the expected dimension extents are retrieved.
-
-        The three grids below correspond to longitude dimensions of three
-        collections used with HOSS:
-
-        * GPM: -180 ≤ longitude (degrees east) ≤ 180.
-        * RSSMIF16D: 0 ≤ longitude (degrees east) ≤ 360.
-        * MERRA-2: -180.3125 ≤ longitude (degrees east) ≤ 179.6875.
-
-        These represent fully wrapped longitudes (GPM), fully unwrapped
-        longitudes (RSSMIF16D) and partially wrapped longitudes (MERRA-2).
-
-        """
-        gpm_lons = np.linspace(-179.950, 179.950, 3600)
-        rss_lons = np.linspace(0.125, 359.875, 1440)
-        merra_lons = np.linspace(-180.0, 179.375, 576)
-
-        test_args = [
-            ['Fully wrapped dimension', gpm_lons, -180, 180],
-            ['Fully unwrapped dimension', rss_lons, 0, 360],
-            ['Partially wrapped dimension', merra_lons, -180.3125, 179.6875],
-        ]
-
-        for description, dim_array, expected_min, expected_max in test_args:
-            with self.subTest(description):
-                np.testing.assert_almost_equal(
-                    get_dimension_extents(dim_array), (expected_min, expected_max)
-                )
-
     def test_is_index_subset(self):
         """Ensure the function correctly determines when a HOSS request will
         be an index subset (i.e., bounding box, shape file or temporal).
@@ -1522,3 +1493,70 @@ class TestDimensionUtilities(TestCase):
         for description, input_array, input_value in false_tests:
             with self.subTest(description):
                 self.assertFalse(is_almost_in(input_value, input_array))
+
+    def test_get_pixel_edges(self):
+        """Ensure pixel edges are taken from a bounds variable when one is
+        available. Otherwise, the edges between pixels should sit halfway
+        between pixel centers, and the outer edges of the first and last pixel
+        should be the same distance away from the pixel centers.
+
+        """
+        test_args = [
+            ['Ascending centers', [0.5, 1.5, 2.5], None, [0, 1, 2], [1, 2, 3]],
+            ['Descending centers', [2.5, 1.5, 0.5], None, [2, 1, 0], [3, 2, 1]],
+            ['Bounds', [0.5, 1.5], [[0, 1], [1, 2]], [0, 1], [1, 2]],
+            [
+                'Descending bounds',
+                [1.5, 0.5],
+                [[2.4, 1.4], [1.3, -0.3]],
+                [1.4, -0.3],
+                [2.4, 1.3],
+            ],
+        ]
+
+        for description, centers, bounds, expected_lower, expected_upper in test_args:
+            with self.subTest(description):
+                bounds_array = None if bounds is None else np.ma.masked_array(bounds)
+                lower_edges, upper_edges = get_pixel_edges(
+                    np.ma.masked_array(centers), bounds_array
+                )
+                assert_array_equal(lower_edges, expected_lower)
+                assert_array_equal(upper_edges, expected_upper)
+
+        with self.subTest('MERRA-2 longitudes'):
+            #   lower_edges[0]  = -180.0  - 0.625 / 2 = -180.3125
+            #   upper_edges[-1] =  179.375 + 0.625 / 2 =  179.6875
+            # These are the same longitude (-180.3125 + 360 = 179.6875)
+            with Dataset('tests/data/M2T1NXSLV_prefetch.nc4', 'r') as prefetch:
+                longitudes = prefetch['/lon'][:]
+
+            lower_edges, upper_edges = get_pixel_edges(longitudes)
+
+            self.assertEqual(longitudes[0], -180.0)
+            self.assertEqual(longitudes[-1], 179.375)
+            self.assertEqual(lower_edges[0], -180.3125)
+            self.assertEqual(upper_edges[-1], 179.6875)
+
+    def test_get_index_range_from_selection(self):
+        """Ensure a boolean array of selected pixels is converted to an index
+        range, including selections that continue from the last pixel to the first.
+
+        """
+        test_args = [
+            ['All pixels', [True, True, True, True], (0, 3)],
+            ['Contiguous pixels', [False, True, True, False], (1, 2)],
+            ['Single pixel', [False, False, True, False], (2, 2)],
+            ['Crosses grid edge', [True, False, False, True], (3, 0)],
+            ['Crosses grid edge, uneven', [True, True, False, True], (3, 1)],
+        ]
+
+        for description, selected, expected_range in test_args:
+            with self.subTest(description):
+                self.assertTupleEqual(
+                    get_index_range_from_selection(np.array(selected)),
+                    expected_range,
+                )
+
+        with self.subTest('No pixels selected'):
+            with self.assertRaises(InvalidRequestedRange):
+                get_index_range_from_selection(np.array([False, False, False]))

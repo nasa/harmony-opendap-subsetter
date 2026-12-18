@@ -25,7 +25,7 @@ def set_logger(logger: Logger | LoggerAdapter) -> None:
     _LOGGER = logger
 
 
-def get_logger(default_name: str = "harmony-service") -> Logger | LoggerAdapter:
+def get_logger(default_name: str = 'harmony-service') -> Logger | LoggerAdapter:
     """Get the context logger or fall back to module logger.
 
     Use this method to retrieve the harmony logger in your service.

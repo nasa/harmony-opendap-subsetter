@@ -155,7 +155,7 @@ class MissingVariable(CustomNoRetryError):
     def __init__(self, referring_variable):
         super().__init__(
             'MissingVariable',
-            f'"{referring_variable}" is ' 'not present in source granule file.',
+            f'"{referring_variable}" is not present in source granule file.',
         )
 
 
@@ -199,8 +199,7 @@ class InvalidCoordinateVariable(CustomNoRetryError):
     def __init__(self, referring_variable):
         super().__init__(
             'InvalidCoordinateVariable',
-            f'Coordinate: "{referring_variable}" is '
-            'not valid in source granule file.',
+            f'Coordinate: "{referring_variable}" is not valid in source granule file.',
         )
 
 
@@ -267,7 +266,7 @@ class UnsupportedDimensionOrder(CustomNoRetryError):
     def __init__(self, dimension_order: str):
         super().__init__(
             'UnsupportedDimensionOrder',
-            f'Dimension Order "{dimension_order}" not ' 'supported.',
+            f'Dimension Order "{dimension_order}" not supported.',
         )
 
 
@@ -280,7 +279,7 @@ class UnsupportedShapeFileFormat(CustomNoRetryError):
     def __init__(self, shape_file_mime_type: str):
         super().__init__(
             'UnsupportedShapeFileFormat',
-            f'Shape file format "{shape_file_mime_type}" not ' 'supported.',
+            f'Shape file format "{shape_file_mime_type}" not supported.',
         )
 
 

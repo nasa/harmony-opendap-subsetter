@@ -1358,9 +1358,10 @@ class TestSubset(TestCase):
 
         fill_variables(test_file, varinfo, required_variables, index_ranges)
 
-        with Dataset(test_file, 'r') as test_output, Dataset(
-            input_file, 'r'
-        ) as test_input:
+        with (
+            Dataset(test_file, 'r') as test_output,
+            Dataset(input_file, 'r') as test_input,
+        ):
             # Assert none of the dimension variables are filled at any pixel
             for variable_dimension in ['/time', '/latitude', '/longitude']:
                 data = test_output[variable_dimension][:]

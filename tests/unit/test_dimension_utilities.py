@@ -292,16 +292,16 @@ class TestDimensionUtilities(TestCase):
                 self.assertIsInstance(results[1], int)
                 self.assertTupleEqual(results, expected_results)
 
-        with self.subTest("only minimum extent below dimension range"):
+        with self.subTest('only minimum extent below dimension range'):
             results1 = get_dimension_indices_from_values(test_dimension, 5.0, 140.0)
             self.assertTupleEqual(results1, (0, 62))
-        with self.subTest("only maximum extent above dimension range"):
+        with self.subTest('only maximum extent above dimension range'):
             results2 = get_dimension_indices_from_values(test_dimension, 40.0, 540.0)
             self.assertTupleEqual(results2, (14, 90))
-        with self.subTest("both minimum and maximum extent below dimension range"):
+        with self.subTest('both minimum and maximum extent below dimension range'):
             with self.assertRaises(InvalidRequestedRange) as context:
                 results = get_dimension_indices_from_values(test_dimension, 5.0, 6.0)
-        with self.subTest("both minimum and maximum extent above dimension range"):
+        with self.subTest('both minimum and maximum extent above dimension range'):
             with self.assertRaises(InvalidRequestedRange) as context:
                 results = get_dimension_indices_from_values(
                     test_dimension, 340.0, 540.0
@@ -1113,7 +1113,7 @@ class TestDimensionUtilities(TestCase):
                 context1.exception.message,
             )
             self.assertIn(
-                "Input request outside supported dimension range for ",
+                'Input request outside supported dimension range for ',
                 context1.exception.message,
             )
         with self.subTest(
@@ -1147,7 +1147,7 @@ class TestDimensionUtilities(TestCase):
                 context2.exception.message,
             )
             self.assertIn(
-                "Input request outside supported dimension range for ",
+                'Input request outside supported dimension range for ',
                 context2.exception.message,
             )
 

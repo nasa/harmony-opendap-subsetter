@@ -111,7 +111,7 @@ def get_master_geotransform(
 
     """
     return get_grid_mapping_attributes(variable, varinfo).get(
-        "master_geotransform", None
+        'master_geotransform', None
     )
 
 
@@ -124,7 +124,7 @@ def get_geographic_spatial_extent(
 
     """
     spatial_extent = get_grid_mapping_attributes(variable, varinfo).get(
-        "geographic_spatial_extent", None
+        'geographic_spatial_extent', None
     )
     if spatial_extent is not None:
         return BBox(
@@ -265,10 +265,10 @@ def get_projected_x_y_extents(
     clipped_perimeter = get_filtered_points(densified_perimeter, granule_extent)
 
     granule_extent_projected_meters = {
-        "x_min": np.min(x_values),
-        "x_max": np.max(x_values),
-        "y_min": np.min(y_values),
-        "y_max": np.max(y_values),
+        'x_min': np.min(x_values),
+        'x_max': np.max(x_values),
+        'y_min': np.min(y_values),
+        'y_max': np.max(y_values),
     }
     return get_x_y_extents_from_geographic_perimeter(
         clipped_perimeter, crs, granule_extent_projected_meters
@@ -392,10 +392,8 @@ def get_row_lat_lons(
     projected_x = np.array(x_values)
     projected_y = np.repeat(y_value, len(x_values))
 
-    row_lats, row_lons = (
-        to_geo_transformer.transform(  # pylint: disable=unpacking-non-sequence
-            projected_x, projected_y
-        )
+    row_lats, row_lons = to_geo_transformer.transform(  # pylint: disable=unpacking-non-sequence
+        projected_x, projected_y
     )
     return row_lats, row_lons
 
@@ -665,10 +663,10 @@ def perimeter_surrounds_grid(
     """
 
     if (
-        np.min(finite_x) < granule_extent["x_min"]
-        and np.max(finite_x) > granule_extent["x_max"]
-        and np.min(finite_y) < granule_extent["y_min"]
-        and np.max(finite_y) > granule_extent["y_max"]
+        np.min(finite_x) < granule_extent['x_min']
+        and np.max(finite_x) > granule_extent['x_max']
+        and np.min(finite_y) < granule_extent['y_min']
+        and np.max(finite_y) > granule_extent['y_max']
     ):
         return True
 

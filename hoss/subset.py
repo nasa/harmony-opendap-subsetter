@@ -87,7 +87,7 @@ def subset_granule(
         varinfo, harmony_source.variables, request_is_index_subset
     )
     get_logger().info(
-        'All required variables: ' f'{format_variable_set_string(required_variables)}'
+        f'All required variables: {format_variable_set_string(required_variables)}'
     )
 
     # Define a cache to store all dimension index ranges (spatial, temporal):
@@ -156,7 +156,7 @@ def subset_granule(
         for variable in required_variables
     )
     get_logger().info(
-        'variables_with_ranges: ' f'{format_variable_set_string(variables_with_ranges)}'
+        f'variables_with_ranges: {format_variable_set_string(variables_with_ranges)}'
     )
 
     # Retrieve requested OPeNDAP output including only the specified variables
@@ -233,7 +233,7 @@ def get_required_variables(
         )
 
     get_logger().info(
-        'Requested variables: ' f'{format_variable_set_string(requested_variables)}'
+        f'Requested variables: {format_variable_set_string(requested_variables)}'
     )
 
     return varinfo.get_required_variables(requested_variables)

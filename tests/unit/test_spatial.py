@@ -83,7 +83,7 @@ class TestSpatial(TestCase):
                 )
 
             self.assertIn(
-                "Spatial subset request outside supported dimension range for ",
+                'Spatial subset request outside supported dimension range for ',
                 context.exception.message,
             )
             self.assertIn('/NEE', context.exception.message)
@@ -192,10 +192,10 @@ class TestSpatial(TestCase):
                     harmony_message,
                 )
             expected_substrings = [
-                "Spatial subset request outside supported dimension range for",
-                "/Freeze_Thaw_Retrieval_Data_Polar/surface_flag",
-                "/Freeze_Thaw_Retrieval_Data_Polar/latitude",
-                "/Freeze_Thaw_Retrieval_Data_Polar/longitude",
+                'Spatial subset request outside supported dimension range for',
+                '/Freeze_Thaw_Retrieval_Data_Polar/surface_flag',
+                '/Freeze_Thaw_Retrieval_Data_Polar/latitude',
+                '/Freeze_Thaw_Retrieval_Data_Polar/longitude',
             ]
 
             actual_message = context.exception.message
@@ -382,7 +382,6 @@ class TestSpatial(TestCase):
         with self.subTest(
             'NoDataException test for Geographic dimensions with - 2 dimensions out of range'
         ):
-
             test_file_name1 = f'{self.test_dir}/test1.nc'
             harmony_message_outofrange = Message(
                 {'subset': {'bbox': [-170, -44.9, -160, -22.9]}}
@@ -408,7 +407,7 @@ class TestSpatial(TestCase):
                         harmony_message_outofrange,
                     )
                 self.assertIn(
-                    "Spatial subset request outside supported dimension range for ",
+                    'Spatial subset request outside supported dimension range for ',
                     context.exception.message,
                 )
                 self.assertIn(
@@ -540,10 +539,10 @@ class TestSpatial(TestCase):
                     harmony_message,
                 )
             expected_substrings = [
-                "Spatial subset request outside supported dimension range for",
-                "/Freeze_Thaw_Retrieval_Data_Polar/surface_flag",
-                "/Freeze_Thaw_Retrieval_Data_Polar/latitude",
-                "/Freeze_Thaw_Retrieval_Data_Polar/longitude",
+                'Spatial subset request outside supported dimension range for',
+                '/Freeze_Thaw_Retrieval_Data_Polar/surface_flag',
+                '/Freeze_Thaw_Retrieval_Data_Polar/latitude',
+                '/Freeze_Thaw_Retrieval_Data_Polar/longitude',
             ]
 
             actual_message = context.exception.message

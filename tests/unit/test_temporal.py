@@ -126,7 +126,7 @@ class TestTemporal(TestCase):
                     harmony_message,
                 )
             self.assertIn(
-                "Temporal range request outside supported dimension range for ",
+                'Temporal range request outside supported dimension range for ',
                 context.exception.message,
             )
             self.assertIn('/grid1_time', context.exception.message)
@@ -205,7 +205,7 @@ class TestTemporal(TestCase):
             with self.assertRaises(UnsupportedTemporalUnits):
                 get_time_ref('fortnights since 2021-12-08 00:30:00')
 
-    @freeze_time("2025-10-21 16:15:00 UTC")
+    @freeze_time('2025-10-21 16:15:00 UTC')
     def test_get_datetime_with_timezone(self):
         """Ensure the string is parsed to datetime with timezone."""
         expected_datetime = datetime(2021, 12, 8, 0, 30, tzinfo=timezone.utc)

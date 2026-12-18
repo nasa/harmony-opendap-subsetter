@@ -95,7 +95,7 @@ def get_prefetch_variables(
 
     if not prefetch_variables:
         raise InvalidIndexSubsetRequest(
-            "No dimensions or coordinates exist for the requested variables"
+            'No dimensions or coordinates exist for the requested variables'
         )
 
     get_logger().info(
@@ -135,8 +135,7 @@ def check_add_artificial_bounds(
                 write_bounds(prefetch_dataset, dimension_variable)
 
                 get_logger().info(
-                    'Artificial bounds added for dimension variable: '
-                    f'{dimension_name}'
+                    f'Artificial bounds added for dimension variable: {dimension_name}'
                 )
 
 

@@ -103,9 +103,9 @@ def assert_float_dict_almost_equal(dict1, dict2, decimal=8):
     almost equivalence.
 
     """
-    assert (
-        dict1.keys() == dict2.keys()
-    ), f"Keys mismatch: {dict1.keys()} != {dict2.keys()}"
+    assert dict1.keys() == dict2.keys(), (
+        f'Keys mismatch: {dict1.keys()} != {dict2.keys()}'
+    )
     for key in dict1:
         np.testing.assert_almost_equal(
             dict1[key],

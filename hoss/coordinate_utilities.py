@@ -180,7 +180,7 @@ def create_dimension_arrays_from_coordinates(
         lat_arr, lon_arr, col_indices, crs, is_row=False
     )
     if dim_order_is_y_x != dim_order:
-        raise InvalidCoordinateData("the order of dimensions do not match")
+        raise InvalidCoordinateData('the order of dimensions do not match')
 
     row_size, col_size = get_row_col_sizes_from_coordinates(
         lat_arr, lon_arr, dim_order_is_y_x
@@ -338,7 +338,7 @@ def get_max_spread_pts(
         raise NotImplementedError
 
     if valid_indices.count() == 0:
-        raise InvalidCoordinateData("No valid coordinate data")
+        raise InvalidCoordinateData('No valid coordinate data')
 
     # ptp (peak-to-peak) finds the greatest delta-x value amongst valid points
     # for each row. Result is 1D
@@ -353,7 +353,7 @@ def get_max_spread_pts(
 
     # There is just one valid point
     if min_index == max_index:
-        raise InvalidCoordinateData("Only one valid point in coordinate data")
+        raise InvalidCoordinateData('Only one valid point in coordinate data')
 
     return [[max_spread, min_index], [max_spread, max_index]]
 
@@ -401,7 +401,7 @@ def get_dimension_order_and_dim_values(
         is_y_x_order = not is_row
         dimension_values = x_values
     else:
-        raise InvalidCoordinateData("x/y values are varying by the same amount")
+        raise InvalidCoordinateData('x/y values are varying by the same amount')
 
     return is_y_x_order, dimension_values
 

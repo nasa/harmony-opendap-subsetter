@@ -607,7 +607,7 @@ class TestAdapter(TestCase):
         the Harmony stage function throws an exception.
 
         """
-        mock_stage.side_effect = Exception("Connection timeout")
+        mock_stage.side_effect = Exception('Connection timeout')
         mock_subset_granule.return_value = '/path/to/output.nc'
         mock_get_mimetype.return_value = ('application/x-netcdf4', None)
 

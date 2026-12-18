@@ -27,7 +27,6 @@ from tests.utilities import Granule, create_stac, write_dmr
 
 
 class TestHossEndToEnd(TestCase):
-
     @classmethod
     def setUpClass(cls):
         """Test fixture that can be set once for all tests in the class."""

@@ -17,8 +17,9 @@
 # 2026-09-21: Replaced conda with the official Python base image. All
 #             dependencies, including the HDF5 and netCDF-C libraries bundled
 #             in the netCDF4 wheel, are installed via Pip.
+# 2026-12-18: Updated base image to Python 3.14.
 #
-FROM python:3.12-slim-trixie
+FROM python:3.14-slim-trixie
 
 WORKDIR "/home"
 

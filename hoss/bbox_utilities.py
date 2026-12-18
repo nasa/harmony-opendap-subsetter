@@ -16,7 +16,6 @@ the antimeridian.
 
 import json
 from collections import namedtuple
-from typing import Union
 
 import numpy as np
 from harmony_service_lib.message import Message
@@ -27,13 +26,13 @@ from hoss.harmony_log_context import get_logger
 
 AggCoordinates = list[tuple[float]]
 BBox = namedtuple('BBox', ['west', 'south', 'east', 'north'])
-Coordinates = Union[
-    list[float],
-    list[list[float]],
-    list[list[list[float]]],
-    list[list[list[list[float]]]],
-]
-GeoJSON = Union[dict, list]
+Coordinates = (
+    list[float]
+    | list[list[float]]
+    | list[list[list[float]]]
+    | list[list[list[list[float]]]]
+)
+GeoJSON = dict | list
 
 
 def get_harmony_message_bbox(message: Message) -> BBox | None:

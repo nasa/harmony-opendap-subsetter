@@ -216,7 +216,7 @@ def get_configured_dimension_order(
     dimension_name_order = {}
     for dimension_name in dimension_names:
         attrs = varinfo.get_missing_variable_attributes(dimension_name)
-        if 'standard_name' in attrs.keys():
+        if 'standard_name' in attrs:
             dimension_name_order[attrs['standard_name']] = dimension_name
     return dimension_name_order
 

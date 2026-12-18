@@ -507,11 +507,9 @@ class TestCoordinateUtilities(TestCase):
         with self.subTest('Missing coordinate'):
             with Dataset(self.nc4file, 'r') as prefetch_dataset:
                 with self.assertRaises(MissingCoordinateVariable) as context:
-                    coord_arr = (
-                        get_2d_coordinate_array(
-                            prefetch_dataset,
-                            '/Soil_Moisture_Retrieval_Data_AM/longitude_centroid',
-                        ),
+                    get_2d_coordinate_array(
+                        prefetch_dataset,
+                        '/Soil_Moisture_Retrieval_Data_AM/longitude_centroid',
                     )
                     self.assertEqual(
                         context.exception.message,

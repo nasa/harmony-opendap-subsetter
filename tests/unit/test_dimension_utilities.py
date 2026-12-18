@@ -299,10 +299,10 @@ class TestDimensionUtilities(TestCase):
             results2 = get_dimension_indices_from_values(test_dimension, 40.0, 540.0)
             self.assertTupleEqual(results2, (14, 90))
         with self.subTest('both minimum and maximum extent below dimension range'):
-            with self.assertRaises(InvalidRequestedRange) as context:
+            with self.assertRaises(InvalidRequestedRange):
                 results = get_dimension_indices_from_values(test_dimension, 5.0, 6.0)
         with self.subTest('both minimum and maximum extent above dimension range'):
-            with self.assertRaises(InvalidRequestedRange) as context:
+            with self.assertRaises(InvalidRequestedRange):
                 results = get_dimension_indices_from_values(
                     test_dimension, 340.0, 540.0
                 )
@@ -390,7 +390,7 @@ class TestDimensionUtilities(TestCase):
         with self.subTest('all dimensions found in index_ranges'):
             variable_list = ['/Grid/lon', '/Grid/lat']
             index_ranges = {'/Grid/lat': (600, 699), '/Grid/lon': (2200, 2299)}
-            expected_range_strings = range_strings = ['[2200:2299]', '[600:699]']
+            expected_range_strings = ['[2200:2299]', '[600:699]']
             self.assertEqual(
                 get_range_strings(variable_list, index_ranges), expected_range_strings
             )

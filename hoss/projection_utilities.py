@@ -11,7 +11,7 @@ projected grids.
 """
 
 import json
-from typing import Union, get_args
+from typing import get_args
 
 import numpy as np
 from pyproj import CRS, Transformer
@@ -39,8 +39,8 @@ from hoss.exceptions import (
 )
 
 Coordinates = tuple[float]
-MultiShape = Union[GeometryCollection, MultiLineString, MultiPoint, MultiPolygon]
-Shape = Union[LineString, Point, Polygon, MultiShape]
+MultiShape = GeometryCollection | MultiLineString | MultiPoint | MultiPolygon
+Shape = LineString | Point | Polygon | MultiShape
 
 
 def get_variable_crs(variable: str, varinfo: VarInfoFromDmr) -> CRS:
@@ -660,15 +660,12 @@ def perimeter_surrounds_grid(
 
     """
 
-    if (
+    return bool(
         np.min(finite_x) < granule_extent['x_min']
         and np.max(finite_x) > granule_extent['x_max']
         and np.min(finite_y) < granule_extent['y_min']
         and np.max(finite_y) > granule_extent['y_max']
-    ):
-        return True
-
-    return False
+    )
 
 
 def remove_points_outside_grid_extents(

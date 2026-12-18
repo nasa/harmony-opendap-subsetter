@@ -6,3 +6,9 @@
 
 # Ruff ordering of imports for entire repository
 f05fe3884f7fccfe98369c33866ee601cff29430
+
+# Ruff formatting of entire repository
+c9de1f17966a023a78100956c8f67c72a62924b3
+
+# Ruff automatic lint fixes for entire repository
+8969807c4456e5a757d47dc62ad1c21ddfd9405b

@@ -1,8 +1,8 @@
 # This file should contain requirements to be installed via Pip.
 # Open source packages available from PyPI
-earthdata-varinfo >= 5.1.1
+earthdata-varinfo >= 5.2.3
 harmony-service-lib ~= 3.0.0
-netCDF4 ~= 1.7.2
-numpy ~= 2.2.6
-pyproj ~= 3.7.1
-shapely ~= 2.1.1
+netCDF4 ~= 1.7.6
+numpy ~= 2.5.5
+pyproj ~= 3.8.0
+shapely ~= 2.2.0
